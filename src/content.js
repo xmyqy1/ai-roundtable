@@ -102,7 +102,7 @@
   let stopRequested = false;
 
   let status = () => {};
-  async function ask(text, cfg, onProgress) {
+  async function ask(text, cfg, onProgress, onSent) {
     stopRequested = false;
     status('正在找输入框…');
     const input = await waitFor(() => findInput(cfg), 30000);
@@ -118,6 +118,7 @@
     status('正在点发送…');
     const send = await waitFor(() => { const b = findSend(cfg); return b && !isDisabled(b) ? b : null; }, 5000);
     if (send) send.click(); else pressEnter(input);
+    try { onSent && onSent(); } catch (e) {}
     status(send ? '已点击发送，等待回答出现…' : '没找到发送按钮，已按回车，等待回答出现…');
 
     const t0 = Date.now();
@@ -172,7 +173,7 @@
       if (m.type === 'ask') {
         status = (t) => { try { port.postMessage({ type: 'status', text: t }); } catch {} };
         try {
-          const text = await ask(m.text, m.cfg, (t) => { try { port.postMessage({ type: 'progress', text: t }); } catch {} });
+          const text = await ask(m.text, m.cfg, (t) => { try { port.postMessage({ type: 'progress', text: t }); } catch {} }, () => { try { port.postMessage({ type: 'sent' }); } catch {} });
           port.postMessage({ type: 'done', text });
         } catch (e) {
           try { port.postMessage({ type: 'error', error: e.message || String(e) }); } catch {}

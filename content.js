@@ -100,7 +100,7 @@ ${refs.join("\n")}` : t;
   let stopRequested = false;
   let status = () => {
   };
-  async function ask(text, cfg, onProgress) {
+  async function ask(text, cfg, onProgress, onSent) {
     stopRequested = false;
     status("\u6B63\u5728\u627E\u8F93\u5165\u6846\u2026");
     const input = await waitFor(() => findInput(cfg), 3e4);
@@ -120,6 +120,10 @@ ${refs.join("\n")}` : t;
     }, 5e3);
     if (send) send.click();
     else pressEnter(input);
+    try {
+      onSent && onSent();
+    } catch (e) {
+    }
     status(send ? "\u5DF2\u70B9\u51FB\u53D1\u9001\uFF0C\u7B49\u5F85\u56DE\u7B54\u51FA\u73B0\u2026" : "\u6CA1\u627E\u5230\u53D1\u9001\u6309\u94AE\uFF0C\u5DF2\u6309\u56DE\u8F66\uFF0C\u7B49\u5F85\u56DE\u7B54\u51FA\u73B0\u2026");
     const t0 = Date.now();
     const detect = () => {
@@ -183,6 +187,11 @@ ${refs.join("\n")}` : t;
           const text = await ask(m.text, m.cfg, (t) => {
             try {
               port.postMessage({ type: "progress", text: t });
+            } catch (e) {
+            }
+          }, () => {
+            try {
+              port.postMessage({ type: "sent" });
             } catch (e) {
             }
           });
