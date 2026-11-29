@@ -87,6 +87,10 @@ details.fold .more::after { content: "展开全文 ▾"; }
 details.fold[open] .more::after { content: "收起 ▴"; }
 details.fold[open] .sum { display: none; }
 .dig { margin-top: 10px; align-items: center; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; opacity: .5; }
+.msg:hover .acts { opacity: 1; }
+.acts button, .acts select { font-size: 12px; padding: 1px 8px; border-radius: 99px; width: auto; background: transparent; color: var(--muted); }
+.acts button:hover, .acts select:hover { color: var(--accent); }
 .statusbar { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: var(--accent-soft); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: 14px; }
 .statusbar span { flex: 1; min-width: 200px; color: var(--text); }
 .statusbar span.warn { color: var(--danger); }
