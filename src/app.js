@@ -1157,9 +1157,11 @@ async function imagesFor(key, hasContext) {
   const sid = key.split('|')[0]; const s = sessions.find((x) => x.id === sid);
   if (!s || !s.config.imgNames || !s.config.imgNames.length) return [];
   s.imgSent ??= {};
-  if (hasContext && s.imgSent[key]) return [];
-  s.imgSent[key] = 1;
-  try { return (await KV.get('img:' + sid)) || []; } catch { return []; }
+  let all = []; try { all = (await KV.get('img:' + sid)) || []; } catch {}
+  // 同一个对话里只补发还没发过的图片；新开的对话全部重发
+  const n = hasContext ? Number(s.imgSent[key] || 0) : 0;
+  s.imgSent[key] = all.length;
+  return all.slice(n);
 }
 
 // ===== 分享图：把结论做成一张图片 =====
@@ -1943,6 +1945,32 @@ ${transcript(ans)}`;
         instr: `这是压力测试轮。假设提问者最终选择了「${t}」。请从你的角色出发回答：①这样选最可能在哪里出问题；②要让它成功必须满足什么条件；③和原来的建议相比，得失各是什么。不要重复之前的论点。`,
         judgeNote: `本次是对备选方案「${t}」的压力测试。请在报告最前面先用一段话比较原建议和「${t}」：哪个更稳、差距在哪、什么情况下「${t}」反而更好。`,
       }); };
+  }
+  const ta = $('#note') || $('#input');
+  if (ta && !s.queued) {
+    ta.insertAdjacentHTML('afterend', `<div class="row" style="justify-content:flex-start;align-items:center"><label class="filebtn fit">📎 加文件或图片<input type="file" id="addFile" multiple style="display:none"></label><span class="muted" id="addInfo">可以选 PDF、Word、Excel、PPT、文本、图片。文字会放进上面的框，AI 下一次发言时都会看到。</span></div>`);
+    $('#addFile').onchange = async (e) => {
+      const list = [...e.target.files]; e.target.value = '';
+      for (const f of list) {
+        try {
+          $('#addInfo').textContent = `正在读 ${f.name}…`;
+          if (/^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name)) {
+            const cur = (await KV.get('img:' + s.id)) || [];
+            if (cur.length >= 8) { alert('一场讨论最多带 8 张图片。'); continue; }
+            cur.push({ name: f.name, data: await shrinkImage(f) }); await KV.set('img:' + s.id, cur);
+            s.config.imgNames = [...(s.config.imgNames || []), f.name]; saveSessions();
+            ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + `（我补充了一张图片「${f.name}」，会随下一条消息发给你们；看不到请直接说。）`;
+            continue;
+          }
+          if (/\.(doc|xls|ppt)$/i.test(f.name)) { alert(`「${f.name}」是旧格式，读不了。请另存为 docx / xlsx / pptx 再选。`); continue; }
+          const t = await readFileText(f);
+          if (!t.trim()) { alert(`「${f.name}」里没有读到文字。如果是扫描件，请截图后当作图片选进来。`); continue; }
+          ta.value = (ta.value.trim() ? ta.value.trim() + '\n\n' : '') + `【补充资料：${f.name}】\n${t}`;
+        } catch (err) { alert(`读「${f.name}」失败：${err.message}`); }
+      }
+      const n = ta.value.length; $('#addInfo').textContent = n ? `已放进上面的框，共 ${n} 字${n > 20000 ? '（太长了，有的 AI 网页可能发不出去，建议删掉不相关的部分）' : ''}。${$('#note') ? '点「插入补充说明」' : '点「继续讨论」'}后发给所有 AI。` : '';
+      ta.focus();
+    };
   }
   $('.main').scrollTop = $('.main').scrollHeight;
 }

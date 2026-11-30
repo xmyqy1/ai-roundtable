@@ -1776,13 +1776,14 @@ async function imagesFor(key, hasContext) {
   const s = sessions.find((x) => x.id === sid);
   if (!s || !s.config.imgNames || !s.config.imgNames.length) return [];
   (_a = s.imgSent) != null ? _a : s.imgSent = {};
-  if (hasContext && s.imgSent[key]) return [];
-  s.imgSent[key] = 1;
+  let all = [];
   try {
-    return await KV.get("img:" + sid) || [];
+    all = await KV.get("img:" + sid) || [];
   } catch (e) {
-    return [];
   }
+  const n = hasContext ? Number(s.imgSent[key] || 0) : 0;
+  s.imgSent[key] = all.length;
+  return all.slice(n);
 }
 function wrapText(g, text, maxW, maxLines) {
   const out = [];
@@ -2949,6 +2950,48 @@ ${transcript(ans)}`;
         instr: `\u8FD9\u662F\u538B\u529B\u6D4B\u8BD5\u8F6E\u3002\u5047\u8BBE\u63D0\u95EE\u8005\u6700\u7EC8\u9009\u62E9\u4E86\u300C${t}\u300D\u3002\u8BF7\u4ECE\u4F60\u7684\u89D2\u8272\u51FA\u53D1\u56DE\u7B54\uFF1A\u2460\u8FD9\u6837\u9009\u6700\u53EF\u80FD\u5728\u54EA\u91CC\u51FA\u95EE\u9898\uFF1B\u2461\u8981\u8BA9\u5B83\u6210\u529F\u5FC5\u987B\u6EE1\u8DB3\u4EC0\u4E48\u6761\u4EF6\uFF1B\u2462\u548C\u539F\u6765\u7684\u5EFA\u8BAE\u76F8\u6BD4\uFF0C\u5F97\u5931\u5404\u662F\u4EC0\u4E48\u3002\u4E0D\u8981\u91CD\u590D\u4E4B\u524D\u7684\u8BBA\u70B9\u3002`,
         judgeNote: `\u672C\u6B21\u662F\u5BF9\u5907\u9009\u65B9\u6848\u300C${t}\u300D\u7684\u538B\u529B\u6D4B\u8BD5\u3002\u8BF7\u5728\u62A5\u544A\u6700\u524D\u9762\u5148\u7528\u4E00\u6BB5\u8BDD\u6BD4\u8F83\u539F\u5EFA\u8BAE\u548C\u300C${t}\u300D\uFF1A\u54EA\u4E2A\u66F4\u7A33\u3001\u5DEE\u8DDD\u5728\u54EA\u3001\u4EC0\u4E48\u60C5\u51B5\u4E0B\u300C${t}\u300D\u53CD\u800C\u66F4\u597D\u3002`
       });
+    };
+  }
+  const ta = $("#note") || $("#input");
+  if (ta && !s.queued) {
+    ta.insertAdjacentHTML("afterend", `<div class="row" style="justify-content:flex-start;align-items:center"><label class="filebtn fit">\u{1F4CE} \u52A0\u6587\u4EF6\u6216\u56FE\u7247<input type="file" id="addFile" multiple style="display:none"></label><span class="muted" id="addInfo">\u53EF\u4EE5\u9009 PDF\u3001Word\u3001Excel\u3001PPT\u3001\u6587\u672C\u3001\u56FE\u7247\u3002\u6587\u5B57\u4F1A\u653E\u8FDB\u4E0A\u9762\u7684\u6846\uFF0CAI \u4E0B\u4E00\u6B21\u53D1\u8A00\u65F6\u90FD\u4F1A\u770B\u5230\u3002</span></div>`);
+    $("#addFile").onchange = async (e) => {
+      const list = [...e.target.files];
+      e.target.value = "";
+      for (const f of list) {
+        try {
+          $("#addInfo").textContent = `\u6B63\u5728\u8BFB ${f.name}\u2026`;
+          if (/^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name)) {
+            const cur = await KV.get("img:" + s.id) || [];
+            if (cur.length >= 8) {
+              alert("\u4E00\u573A\u8BA8\u8BBA\u6700\u591A\u5E26 8 \u5F20\u56FE\u7247\u3002");
+              continue;
+            }
+            cur.push({ name: f.name, data: await shrinkImage(f) });
+            await KV.set("img:" + s.id, cur);
+            s.config.imgNames = [...s.config.imgNames || [], f.name];
+            saveSessions();
+            ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + `\uFF08\u6211\u8865\u5145\u4E86\u4E00\u5F20\u56FE\u7247\u300C${f.name}\u300D\uFF0C\u4F1A\u968F\u4E0B\u4E00\u6761\u6D88\u606F\u53D1\u7ED9\u4F60\u4EEC\uFF1B\u770B\u4E0D\u5230\u8BF7\u76F4\u63A5\u8BF4\u3002\uFF09`;
+            continue;
+          }
+          if (/\.(doc|xls|ppt)$/i.test(f.name)) {
+            alert(`\u300C${f.name}\u300D\u662F\u65E7\u683C\u5F0F\uFF0C\u8BFB\u4E0D\u4E86\u3002\u8BF7\u53E6\u5B58\u4E3A docx / xlsx / pptx \u518D\u9009\u3002`);
+            continue;
+          }
+          const t = await readFileText(f);
+          if (!t.trim()) {
+            alert(`\u300C${f.name}\u300D\u91CC\u6CA1\u6709\u8BFB\u5230\u6587\u5B57\u3002\u5982\u679C\u662F\u626B\u63CF\u4EF6\uFF0C\u8BF7\u622A\u56FE\u540E\u5F53\u4F5C\u56FE\u7247\u9009\u8FDB\u6765\u3002`);
+            continue;
+          }
+          ta.value = (ta.value.trim() ? ta.value.trim() + "\n\n" : "") + `\u3010\u8865\u5145\u8D44\u6599\uFF1A${f.name}\u3011
+${t}`;
+        } catch (err) {
+          alert(`\u8BFB\u300C${f.name}\u300D\u5931\u8D25\uFF1A${err.message}`);
+        }
+      }
+      const n = ta.value.length;
+      $("#addInfo").textContent = n ? `\u5DF2\u653E\u8FDB\u4E0A\u9762\u7684\u6846\uFF0C\u5171 ${n} \u5B57${n > 2e4 ? "\uFF08\u592A\u957F\u4E86\uFF0C\u6709\u7684 AI \u7F51\u9875\u53EF\u80FD\u53D1\u4E0D\u51FA\u53BB\uFF0C\u5EFA\u8BAE\u5220\u6389\u4E0D\u76F8\u5173\u7684\u90E8\u5206\uFF09" : ""}\u3002${$("#note") ? "\u70B9\u300C\u63D2\u5165\u8865\u5145\u8BF4\u660E\u300D" : "\u70B9\u300C\u7EE7\u7EED\u8BA8\u8BBA\u300D"}\u540E\u53D1\u7ED9\u6240\u6709 AI\u3002` : "";
+      ta.focus();
     };
   }
   $(".main").scrollTop = $(".main").scrollHeight;
