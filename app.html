@@ -61,7 +61,7 @@ label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px
 .round { text-align: center; color: var(--muted); font-size: 13px; margin: 18px 0 10px; }
 .cursor::after { content: "▋"; animation: blink 1s steps(1) infinite; color: var(--accent); }
 @keyframes blink { 50% { opacity: 0; } }
-.part { display: grid; grid-template-columns: 1.2fr 1fr 1.4fr auto; gap: 8px; align-items: start; margin-bottom: 8px; }
+.part { display: grid; grid-template-columns: 1.4fr 0.9fr 1.4fr auto; gap: 8px; align-items: start; margin-bottom: 8px; }
 .part textarea { min-height: 38px; height: 38px; }
 .composer { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bg) 30%); padding-top: 20px; }
 .composer .box { display: flex; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
@@ -87,6 +87,10 @@ details.fold .more::after { content: "展开全文 ▾"; }
 details.fold[open] .more::after { content: "收起 ▴"; }
 details.fold[open] .sum { display: none; }
 .dig { margin-top: 10px; align-items: center; }
+#nd.simple .adv-only { display: none; } #nd:not(.simple) .simple-only { display: none; }
+#nd h2 { margin: 0 0 12px; }
+.ptag { cursor: pointer; } .ptag.muted-p { opacity: .45; text-decoration: line-through; }
+.morebox > summary { font-size: 13px; color: var(--muted); padding: 2px 4px; }
 .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; opacity: .5; }
 .msg:hover .acts { opacity: 1; }
 .acts button, .acts select { font-size: 12px; padding: 1px 8px; border-radius: 99px; width: auto; background: transparent; color: var(--muted); }
