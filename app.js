@@ -26,6 +26,7 @@ const ROLES = [
   { name: "\u98CE\u9669\u5B98", prompt: "\u4E13\u95E8\u8BC4\u4F30\u98CE\u9669\uFF1A\u5217\u51FA\u6BCF\u4E2A\u9009\u9879\u6700\u574F\u4F1A\u53D1\u751F\u4EC0\u4E48\u3001\u5927\u6982\u6709\u591A\u5927\u53EF\u80FD\u3001\u635F\u5931\u591A\u5927\u3001\u80FD\u4E0D\u80FD\u633D\u56DE\uFF0C\u4EE5\u53CA\u600E\u4E48\u63D0\u524D\u9632\u8303\u3002" },
   { name: "\u7B97\u8D26\u7684", prompt: "\u628A\u94B1\u7B97\u6E05\u695A\uFF1A\u5404\u9009\u9879\u7684\u6210\u672C\u3001\u6536\u5165\u3001\u73B0\u91D1\u6D41\u3001\u65F6\u95F4\u6295\u5165\u548C\u673A\u4F1A\u6210\u672C\uFF0C\u5C3D\u91CF\u7ED9\u51FA\u5177\u4F53\u6570\u5B57\u6216\u533A\u95F4\uFF0C\u5E76\u8BF4\u660E\u4F30\u7B97\u4F9D\u636E\u3002" },
   { name: "\u6CD5\u89C4\u987E\u95EE", prompt: "\u5173\u6CE8\u7B7E\u8BC1\u3001\u5728\u7559\u8D44\u683C\u3001\u7A0E\u52A1\u3001\u52B3\u52A8\u3001\u516C\u53F8\u767B\u8BB0\u7B49\u89C4\u5B9A\u548C\u5408\u89C4\u98CE\u9669\u3002\u8BF4\u660E\u4F9D\u636E\u662F\u54EA\u6761\u89C4\u5B9A\uFF1B\u4E0D\u786E\u5B9A\u6216\u53EF\u80FD\u5DF2\u66F4\u65B0\u7684\u89C4\u5B9A\u8981\u660E\u786E\u6807\u51FA\u6765\uFF0C\u63D0\u9192\u53BB\u54EA\u91CC\u6838\u5B9E\u3002" },
+  { name: "\u4E3B\u6301\u4EBA", prompt: "\u4F60\u662F\u8FD9\u573A\u8BA8\u8BBA\u7684\u4E3B\u6301\u4EBA\uFF08\u4E0D\u662F\u88C1\u5224\uFF0C\u6700\u540E\u7684\u603B\u7ED3\u7531\u522B\u4EBA\u6765\u505A\uFF09\u3002\u6BCF\u4E00\u8F6E\u4F60\u7B2C\u4E00\u4E2A\u53D1\u8A00\uFF1A\u5148\u7528\u4E24\u4E09\u53E5\u8BDD\u5F52\u7EB3\u76EE\u524D\u7684\u8FDB\u5C55\u548C\u5206\u6B67\uFF0C\u518D\u70B9\u51FA\u8FD9\u4E00\u8F6E\u6700\u8BE5\u89E3\u51B3\u7684 1\u301C2 \u4E2A\u95EE\u9898\uFF0C\u5E76\u6307\u5B9A\u7531\u8C01\u6765\u56DE\u7B54\u54EA\u4E2A\u95EE\u9898\uFF1B\u53D1\u73B0\u6709\u4EBA\u8DD1\u9898\u3001\u91CD\u590D\u6216\u53EA\u662F\u4E92\u76F8\u9644\u548C\uFF0C\u5C31\u70B9\u540D\u7EA0\u6B63\u3002\u4F60\u4E5F\u8981\u7ED9\u51FA\u81EA\u5DF1\u7684\u770B\u6CD5\uFF0C\u4F46\u91CD\u70B9\u662F\u628A\u8BA8\u8BBA\u63A8\u5411\u660E\u786E\u3001\u53EF\u4EE5\u7167\u7740\u505A\u7684\u7ED3\u8BBA\u3002" },
   { name: "\u81EA\u7531\u53D1\u8A00", prompt: "\u4E0D\u8BBE\u56FA\u5B9A\u7ACB\u573A\uFF0C\u72EC\u7ACB\u601D\u8003\uFF0C\u5B9E\u4E8B\u6C42\u662F\u3002" }
 ];
 const TEMPLATES = [
@@ -240,6 +241,15 @@ function headline(s) {
   const l = reportSection(j.content, "\u6700\u7EC8\u5EFA\u8BAE").split("\n").map((x) => x.trim()).find(Boolean);
   return l ? plainLine(l).slice(0, 120) : "";
 }
+const roleOf = (n) => ROLES.find((r) => r.name === n);
+const BUILTIN_LU = [{
+  id: "__seven",
+  name: "\u4E03\u5BB6 AI \u5927\u8BA8\u8BBA\uFF08Claude \u4E3B\u6301\uFF0CChatGPT \u603B\u7ED3\uFF09",
+  rounds: 3,
+  judge: "chatgpt",
+  participants: [["claude", "\u4E3B\u6301\u4EBA"], ["chatgpt", "\u63D0\u6848\u8005"], ["dola", "\u52A1\u5B9E\u6D3E"], ["gemini", "\u53CD\u65B9\u8FA9\u624B"], ["deepseek", "\u521B\u65B0\u6D3E"], ["copilot", "\u7528\u6237\u4EE3\u8A00\u4EBA"], ["kimi", "\u98CE\u9669\u5B98"]]
+}];
+let pinned = LS.get("pinned", {});
 function outlineHtml(s) {
   const rows = s.messages.map((m, i) => ({ m, i })).filter(({ m }) => m.kind === "round" || m.kind === "judge" || m.kind === "factcheck" || EXTRA[m.kind]).map(({ m, i }) => `<div class="ol ${m.kind === "round" ? "ol-r" : ""}" data-jump="${i}">${m.kind === "round" ? esc(m.content) : m.kind === "judge" ? "\u2696\uFE0F \u88C1\u5224\u603B\u7ED3" : m.kind === "factcheck" ? "\u{1F50E} \u4E8B\u5B9E\u6838\u67E5" : EXTRA[m.kind][0]}</div>`).join("");
   return rows ? `<div class="olbox">${rows}</div>` : "";
@@ -1054,7 +1064,9 @@ function renderNewDebate() {
       <div class="simple-only muted" id="lineup" style="margin-top:10px"></div>
       <details id="oldBox" style="margin-top:10px"><summary>\u{1F517} \u63A5\u7740\u4EE5\u524D\u548C AI \u804A\u8FC7\u7684\u5BF9\u8BDD <span class="muted">\uFF08AI \u4F1A\u8BB0\u5F97\u90A3\u4E2A\u5BF9\u8BDD\u91CC\u5B66\u8FC7\u7684\u5185\u5BB9\uFF09</span></summary>
         <textarea id="oldUrls" rows="3" style="margin-top:8px" placeholder="\u6253\u5F00\u4EE5\u524D\u7684\u90A3\u4E2A\u5BF9\u8BDD\uFF0C\u590D\u5236\u6D4F\u89C8\u5668\u5730\u5740\u680F\u7684\u7F51\u5740\uFF0C\u8D34\u5230\u8FD9\u91CC\u3002\u53EF\u4EE5\u8D34\u597D\u51E0\u4E2A\uFF0C\u4E00\u884C\u4E00\u4E2A\u3002\u5706\u684C\u4F1A\u81EA\u5DF1\u8BA4\u51FA\u662F\u54EA\u4E2A AI\uFF0C\u6CA1\u8D34\u7684 AI \u5C31\u5F00\u65B0\u5BF9\u8BDD\u3002"></textarea>
-        <div id="oldInfo" class="muted"></div></details>
+        <div id="oldInfo" class="muted"></div>
+        <label style="margin-top:6px;color:var(--text)"><input type="checkbox" id="pinNew" style="width:auto"> \u{1F4CC} \u56FA\u5B9A\u4E0B\u6765\uFF1A\u4EE5\u540E\u6BCF\u6B21\u8BA8\u8BBA\uFF0C\u8FD9\u51E0\u4E2A AI \u90FD\u63A5\u7740\u8FD9\u4E9B\u5BF9\u8BDD</label>
+        <div id="pinList"></div></details>
       <label class="adv-only">\uFF08\u53EF\u9009\uFF09\u4F60\u81EA\u5DF1\u73B0\u5728\u504F\u5411\u54EA\u4E2A\u9009\u9879\uFF1F\u6709\u51E0\u6210\u628A\u63E1\uFF1F <span class="muted">\u4E0D\u4F1A\u544A\u8BC9\u53C2\u4E0E\u8BA8\u8BBA\u7684 AI\uFF0C\u53EA\u7ED9\u88C1\u5224\u5728\u6700\u540E\u68C0\u67E5\uFF1AAI \u662F\u771F\u6709\u4F9D\u636E\uFF0C\u8FD8\u662F\u5728\u987A\u7740\u4F60\u8BF4\u3002</span></label>
       <input id="lean" class="adv-only" placeholder="\u4F8B\u5982\uFF1A\u6211\u504F\u5411\u8F9E\u804C\uFF0C\u4E03\u6210\u628A\u63E1">
       <label class="adv-only">\u{1F501} \u5B9A\u65F6\u91CD\u8DD1 <span class="muted">\uFF08\u6BD4\u5982\u6BCF\u5468\u8BA9 AI \u91CD\u65B0\u770B\u4E00\u6B21\u3002\u5230\u65F6\u95F4\u81EA\u52A8\u5F00\u59CB\uFF0C\u9700\u8981\u7535\u8111\u548C\u6D4F\u89C8\u5668\u5F00\u7740\uFF1B\u9519\u8FC7\u4E86\u4F1A\u5728\u4E0B\u6B21\u6253\u5F00\u65F6\u8865\u8DD1\u4E00\u6B21\uFF09</span></label>
@@ -1067,6 +1079,7 @@ function renderNewDebate() {
         <div class="row" style="margin-top:6px"><div class="fit"><input type="file" id="matFile" multiple style="width:auto;border:none;padding:0"></div><div class="muted" id="matInfo"></div></div>
         <div class="muted">\u80FD\u8BFB\uFF1A\u6587\u672C\u3001PDF\u3001Word\uFF08docx\uFF09\u3001PowerPoint\uFF08pptx\uFF09\u3001Excel\uFF08xlsx\uFF09\uFF0C\u6587\u5B57\u4F1A\u653E\u8FDB\u4E0A\u9762\u7684\u6846\u3002\u56FE\u7247\u4F1A\u8DDF\u7740\u7B2C\u4E00\u6761\u6D88\u606F\u8D34\u7ED9\u6BCF\u4E2A AI\uFF08\u8BD5\u9A8C\u529F\u80FD\uFF0C\u6700\u591A 4 \u5F20\uFF1B\u6709\u7684\u7F51\u7AD9\u53EF\u80FD\u8D34\u4E0D\u4E0A\uFF09\u3002</div>
         <div class="thumbs" id="thumbs"></div>
+        <label style="margin-top:8px;color:var(--text)"><input type="checkbox" id="learn" style="width:auto" ${(last == null ? void 0 : last.learn) ? "checked" : ""}> \u{1F4DA} \u5F00\u59CB\u8BA8\u8BBA\u524D\uFF0C\u5148\u8BA9\u6BCF\u4E2A AI \u628A\u8D44\u6599\u5B66\u4E00\u904D <span class="muted">\uFF08\u8D44\u6599\u662F\u89C4\u5219\u3001\u5199\u6CD5\u8FD9\u7C7B\u8981\u8BB0\u4F4F\u7684\u5185\u5BB9\u65F6\u52FE\u4E0A\u3002\u6BCF\u4E2A AI \u4F1A\u5148\u590D\u8FF0\u8981\u70B9\uFF0C\u4E4B\u540E\u7684\u8BA8\u8BBA\u90FD\u4EE5\u5B83\u4E3A\u4F9D\u636E\uFF09</span></label>
       </details>
     </div>
     <div class="card adv-only" id="advCard">
@@ -1112,7 +1125,10 @@ function renderNewDebate() {
   const lineup = () => {
     const names = [...box.children].map((r) => r.querySelector("[data-p=name]").value.trim()).filter(Boolean);
     const j = $("#judge").value;
-    $("#lineup").innerHTML = `\u8FD9\u6B21\u7531 <b>${esc(names.join("\u3001"))}</b> ${$("#untilDone").checked ? "\u8BA8\u8BBA\u5230\u6709\u7ED3\u8BBA\u4E3A\u6B62\uFF08\u6700\u591A " + esc($("#rounds").value) + " \u8F6E\uFF09" : "\u8BA8\u8BBA " + esc($("#rounds").value) + " \u8F6E"}${j === "none" ? "" : "\uFF0C" + esc(sourceLabel(j).replace(" \u7F51\u9875\u7248", "")) + " \u5F53\u88C1\u5224"}\u3002\u60F3\u6362\u4EBA\u3001\u6307\u5B9A\u4EE5\u524D\u7684\u5BF9\u8BDD\u3001\u6539\u8F6E\u6570\uFF0C\u70B9\u53F3\u4E0A\u89D2\u300C\u5B8C\u6574\u8BBE\u7F6E\u300D\u3002`;
+    $("#lineup").innerHTML = `\u8FD9\u6B21\u7531 <b>${esc(names.join("\u3001"))}</b> ${$("#untilDone").checked ? "\u8BA8\u8BBA\u5230\u6709\u7ED3\u8BBA\u4E3A\u6B62\uFF08\u6700\u591A " + esc($("#rounds").value) + " \u8F6E\uFF09" : "\u8BA8\u8BBA " + esc($("#rounds").value) + " \u8F6E"}${j === "none" ? "" : "\uFF0C" + esc(sourceLabel(j).replace(" \u7F51\u9875\u7248", "")) + " \u5F53\u88C1\u5224"}\u3002${(() => {
+      const pk = [...new Set([...box.children].map((r) => r.querySelector("[data-p=source]").value))].filter((k) => pinned[k] && sites[k]);
+      return pk.length ? "\u{1F4CC} " + esc(pk.map((k) => sites[k].name).join("\u3001")) + " \u63A5\u7740\u56FA\u5B9A\u7684\u5BF9\u8BDD\u3002" : "";
+    })()}\u60F3\u6362\u4EBA\u3001\u6307\u5B9A\u4EE5\u524D\u7684\u5BF9\u8BDD\u3001\u6539\u8F6E\u6570\uFF0C\u70B9\u53F3\u4E0A\u89D2\u300C\u5B8C\u6574\u8BBE\u7F6E\u300D\u3002`;
   };
   const modeUi = () => {
     const sm = $("#nd").classList.contains("simple");
@@ -1134,7 +1150,7 @@ function renderNewDebate() {
   $("#kind").onchange = kindUi;
   kindUi();
   const luUi = () => {
-    $("#lu").innerHTML = `<option value="">${lineups.length ? "\u2014 \u9009\u4E00\u4E2A\u5E38\u7528\u9635\u5BB9 \u2014" : "\uFF08\u8FD8\u6CA1\u6709\u4FDD\u5B58\u8FC7\uFF09"}</option>${lineups.map((x) => `<option value="${x.id}">${esc(x.name)}\uFF08${x.participants.length} \u4F4D\uFF09</option>`).join("")}<option value="__save">\u{1F4BE} \u628A\u73B0\u5728\u7684\u9635\u5BB9\u5B58\u4E0B\u6765\u2026</option>${lineups.length ? '<option value="__del">\u{1F5D1} \u5220\u9664\u4E00\u4E2A\u9635\u5BB9\u2026</option>' : ""}`;
+    $("#lu").innerHTML = `<option value="">\u2014 \u9009\u4E00\u4E2A\u5E38\u7528\u9635\u5BB9 \u2014</option>${BUILTIN_LU.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}${lineups.map((x) => `<option value="${x.id}">${esc(x.name)}\uFF08${x.participants.length} \u4F4D\uFF09</option>`).join("")}<option value="__save">\u{1F4BE} \u628A\u73B0\u5728\u7684\u9635\u5BB9\u5B58\u4E0B\u6765\u2026</option>${lineups.length ? '<option value="__del">\u{1F5D1} \u5220\u9664\u4E00\u4E2A\u9635\u5BB9\u2026</option>' : ""}`;
   };
   luUi();
   $("#lu").onchange = () => {
@@ -1159,7 +1175,8 @@ function renderNewDebate() {
       luUi();
       return;
     }
-    const lu = lineups.find((x) => x.id === v);
+    const bl = BUILTIN_LU.find((x) => x.id === v);
+    const lu = bl ? { ...bl, participants: bl.participants.map(([k, r]) => ({ source: k, name: (sites[k] || {}).name || k, roleName: r, rolePrompt: roleOf(r).prompt })) } : lineups.find((x) => x.id === v);
     if (!lu) return;
     box.innerHTML = lu.participants.filter((x) => validSrc(x.source)).map(partRow).join("");
     if (lu.rounds) $("#rounds").value = lu.rounds;
@@ -1177,6 +1194,20 @@ function renderNewDebate() {
     if (!old) return;
     box.innerHTML = act(old).filter((p) => validSrc(p.source)).map((p) => partRow({ ...p, chatUrl: chatUrls[old.id + "|" + p.name] || "" })).join("");
     if (![...box.querySelectorAll("[data-p=chatUrl]")].some((x) => x.value)) alert("\u6CA1\u6709\u627E\u5230\u90A3\u573A\u8BA8\u8BBA\u7684\u5BF9\u8BDD\u5730\u5740\uFF08\u53EF\u80FD\u662F\u624B\u52A8\u7C98\u8D34\u7684\uFF0C\u6216\u8005\u90A3\u65F6\u7684\u7248\u672C\u8FD8\u6CA1\u8BB0\u5F55\uFF09\u3002\u4F60\u53EF\u4EE5\u81EA\u5DF1\u628A\u5BF9\u8BDD\u7F51\u5740\u7C98\u8D34\u5230\u6BCF\u4F4D AI \u4E0B\u9762\u7684\u683C\u5B50\u91CC\u3002");
+  };
+  const pinUi = () => {
+    const ks = Object.keys(pinned).filter((k) => sites[k]);
+    $("#pinList").innerHTML = ks.length ? `<div class="muted" style="margin-top:8px">\u{1F4CC} \u5DF2\u56FA\u5B9A\u7684\u5BF9\u8BDD\uFF08\u8FD9\u4E9B AI \u6BCF\u6B21\u90FD\u4F1A\u63A5\u7740\u540C\u4E00\u4E2A\u5BF9\u8BDD\u53D1\u8A00\uFF0C\u6240\u4EE5\u8BB0\u5F97\u4EE5\u524D\u5B66\u8FC7\u7684\u5185\u5BB9\uFF09\uFF1A</div>` + ks.map((k) => `<div class="row" style="align-items:center;margin-top:4px"><div><b>${esc(sites[k].name)}</b> \xB7 <a href="${esc(pinned[k].url)}" target="_blank" rel="noopener">\u6253\u5F00\u8FD9\u4E2A\u5BF9\u8BDD\u770B\u770B</a> <span class="muted">${esc(pinned[k].url.replace(/^https?:\/\//, "").slice(0, 46))}</span></div><button class="small fit" data-unpin="${k}">\u53D6\u6D88\u56FA\u5B9A</button></div>`).join("") : "";
+    if (ks.length) $("#oldBox").open = true;
+  };
+  pinUi();
+  $("#pinList").onclick = (e) => {
+    const b = e.target.closest("[data-unpin]");
+    if (!b) return;
+    delete pinned[b.dataset.unpin];
+    LS.set("pinned", pinned);
+    pinUi();
+    lineup();
   };
   $("#oldUrls").addEventListener("input", () => {
     const tail = (h) => h.split(".").slice(-2).join(".");
@@ -1443,6 +1474,16 @@ ${t}`;
       }
       if (!ok) return alert(`${p.name} \u7684\u5BF9\u8BDD\u7F51\u5740\u4E0D\u5BF9\uFF1A\u5B83\u5E94\u8BE5\u662F ${sites[p.source].name} \u7F51\u7AD9\u4E0A\u67D0\u4E2A\u5BF9\u8BDD\u7684\u5730\u5740\uFF08\u5728\u90A3\u4E2A\u5BF9\u8BDD\u9875\u9762\u590D\u5236\u6D4F\u89C8\u5668\u5730\u5740\u680F\uFF09\u3002`);
     }
+    if ($("#pinNew").checked) {
+      for (const p of participants) if (p.chatUrl && p.source !== "manual") pinned[p.source] = { url: p.chatUrl, at: Date.now() };
+      LS.set("pinned", pinned);
+    }
+    const usedPin = /* @__PURE__ */ new Set();
+    for (const p of participants) {
+      if (p.source === "manual" || usedPin.has(p.source)) continue;
+      usedPin.add(p.source);
+      if (!p.chatUrl && pinned[p.source]) p.chatUrl = pinned[p.source].url;
+    }
     const names = participants.map((p) => p.name);
     if (new Set(names).size !== names.length) return alert("\u53D1\u8A00\u4EBA\u540D\u5B57\u4E0D\u80FD\u91CD\u590D\uFF0C\u4E0D\u7136 AI \u5206\u4E0D\u6E05\u8C01\u8BF4\u4E86\u4EC0\u4E48\u3002");
     const queued = !!running;
@@ -1459,6 +1500,7 @@ ${t}`;
       peer: $("#peer").checked,
       direct: $("#direct").checked,
       untilDone: $("#untilDone").checked,
+      learn: $("#learn").checked,
       kind: $("#kind").value,
       draft: $("#kind").value === "edit" ? $("#draft").value.trim() : "",
       lean: $("#lean").value.trim(),
@@ -1799,7 +1841,7 @@ function checkSchedules() {
   }
 }
 function transcript(msgs, excludeName) {
-  return msgs.filter((m) => !m.error && m.content && !m.peer && m.kind !== "plain" && m.kind !== "ja" && !(excludeName && m.kind === "ai" && m.name === excludeName)).map((m) => {
+  return msgs.filter((m) => !m.error && m.content && !m.peer && !m.learn && m.kind !== "plain" && m.kind !== "ja" && !(excludeName && m.kind === "ai" && m.name === excludeName)).map((m) => {
     if (m.kind === "round") return `\u2014\u2014 ${m.content} \u2014\u2014`;
     if (m.kind === "user") return `\u3010\u63D0\u95EE\u8005\u8865\u5145\u8BF4\u660E\uFF08\u4EE5\u6B64\u4E3A\u51C6\uFF1B\u5982\u679C\u548C\u4E4B\u524D\u7684\u5047\u8BBE\u51B2\u7A81\uFF0C\u8BF7\u6309\u8FD9\u4E2A\u4FEE\u6B63\u4F60\u7684\u5206\u6790\uFF09\u3011
 ${m.content}`;
@@ -1831,7 +1873,8 @@ ${question}
 \u53EA\u8F93\u51FA\u4E00\u4E2A JSON\uFF0C\u4E0D\u8981\u5176\u4ED6\u6587\u5B57\uFF0C\u683C\u5F0F\u5982\u4E0B\uFF1A
 {"reason":"\u4E00\u4E24\u53E5\u8BDD\u8BF4\u660E\u4E3A\u4EC0\u4E48\u8FD9\u6837\u5B89\u6392","missing":[{"q":"\u8981\u95EE\u6211\u7684\u95EE\u9898","why":"\u4E3A\u4EC0\u4E48\u91CD\u8981"}],"participants":[{"site":"AI\u4EE3\u53F7","role":"\u89D2\u8272\u540D","role_prompt":"\u8FD9\u4E2A\u89D2\u8272\u5728\u672C\u6B21\u8BA8\u8BBA\u4E2D\u7684\u5177\u4F53\u4EFB\u52A1","why":"\u4E3A\u4EC0\u4E48\u9009\u5B83"}],"rounds":3,"judge":"AI\u4EE3\u53F7","fact_check":"AI\u4EE3\u53F7\u6216none"}`;
 }
-function profileBlock(s) {
+function profileBlock(s, learned) {
+  if (learned && s.config.material) return profileBlock({ config: { ...s.config, material: "" } }) + "\u3010\u53C2\u8003\u8D44\u6599\u3011\u4F60\u5DF2\u7ECF\u5728\u8FD9\u4E2A\u5BF9\u8BDD\u5F00\u5934\u5B66\u8FC7\u63D0\u95EE\u8005\u7ED9\u7684\u53C2\u8003\u8D44\u6599\uFF0C\u8BA8\u8BBA\u65F6\u4EE5\u5B83\u4E3A\u4F9D\u636E\uFF0C\u5F15\u7528\u65F6\u8BF4\u660E\u51FA\u81EA\u8D44\u6599\u3002\n\n";
   return (s.config.draft ? `\u3010\u8981\u4FEE\u6539\u7684\u539F\u7A3F\u3011
 ${s.config.draft}
 
@@ -1900,7 +1943,7 @@ async function speak(s, p, round, isLast, snapshot, instrOverride, o) {
   const instr = instrOverride || turnInstr(round, isLast, !!snapshot, s);
   const full = `${rules(s, p)}
 
-${profileBlock(s)}\u3010\u8981\u51B3\u7B56\u7684\u95EE\u9898\u3011
+${profileBlock(s, s.learned && s.learned[p.name])}\u3010\u8981\u51B3\u7B56\u7684\u95EE\u9898\u3011
 ${s.config.question}
 
 \u3010\u76EE\u524D\u7684\u8BA8\u8BBA\u8BB0\u5F55\u3011
@@ -2111,6 +2154,18 @@ async function runExtra(s, kind, title, task) {
     if (currentId === s.id) renderSession();
   }
 }
+async function learnOne(s, p, o) {
+  var _a;
+  const idx = pushMsg(s, { kind: "ai", name: p.name, roleName: "\u5B66\u4E60\u8D44\u6599", modelLabel: sourceLabel(p.source), color: p.color, content: "", learn: true });
+  const prompt2 = `\u4F60\u5373\u5C06\u53C2\u52A0\u4E00\u573A\u7531\u591A\u4E2A AI \u53C2\u4E0E\u7684\u5706\u684C\u8BA8\u8BBA\uFF0C\u4F60\u7684\u540D\u5B57\u662F\u300C${p.name}\u300D\u3002\u8BA8\u8BBA\u5F00\u59CB\u524D\uFF0C\u8BF7\u5148\u8BA4\u771F\u5B66\u4E60\u4E0B\u9762\u7684\u53C2\u8003\u8D44\u6599\uFF0C\u4E4B\u540E\u7684\u8BA8\u8BBA\u90FD\u8981\u4EE5\u5B83\u4E3A\u4F9D\u636E\u3002
+
+${profileBlock({ config: { material: s.config.material, imgNames: s.config.imgNames } })}\u8BF7\u8BFB\u5B8C\u540E\u56DE\u590D\uFF1A1\uFF09\u8FD9\u4EFD\u8D44\u6599\u91CC\u6700\u91CD\u8981\u7684 5 \u6761\u89C4\u5219\u6216\u8981\u70B9\uFF08\u6BCF\u6761\u4E00\u53E5\u8BDD\uFF09\uFF1B2\uFF09\u4E00\u4E2A\u6700\u5BB9\u6613\u88AB\u5FFD\u7565\u6216\u505A\u9519\u7684\u5730\u65B9\u3002\u603B\u5171\u4E0D\u8D85\u8FC7 250 \u5B57\u3002\u73B0\u5728\u5148\u4E0D\u8981\u8BA8\u8BBA\u5177\u4F53\u95EE\u9898\u3002`;
+  await getAnswer(s, idx, p.source, s.id + "|" + p.name, () => prompt2, prompt2, prompt2, false, o);
+  if (!s.messages[idx].error) {
+    (_a = s.learned) != null ? _a : s.learned = {};
+    s.learned[p.name] = true;
+  }
+}
 async function runDebate(s, nRounds, judgeOnly = false, opts = {}) {
   var _a;
   running = { sessionId: s.id, stop: false, stoppers: /* @__PURE__ */ new Set() };
@@ -2119,6 +2174,17 @@ async function runDebate(s, nRounds, judgeOnly = false, opts = {}) {
   (_a = s.seen) != null ? _a : s.seen = {};
   renderSession();
   try {
+    if (s.config.learn && s.config.material && !s.roundsDone && !judgeOnly && !s.learned) {
+      running.roundInfo = "\u5B66\u4E60\u8D44\u6599";
+      pushMsg(s, { kind: "round", content: "\u8BA8\u8BBA\u524D\uFF1A\u5B66\u4E60\u8D44\u6599" });
+      s.learned = {};
+      if (s.config.parallel !== false && act(s).length > 1) await runParallel(act(s).map((p) => ({ key: s.id + "|" + p.name, name: p.name, run: (onSent) => learnOne(s, p, { par: true, onSent }) })));
+      else for (const p of act(s)) {
+        if (running.stop) break;
+        await learnOne(s, p);
+      }
+      saveSessions();
+    }
     for (let k = 0; k < nRounds && !judgeOnly; k++) {
       if (running.stop) break;
       const round = s.roundsDone + 1;
@@ -2628,10 +2694,26 @@ function renderSession() {
       ${!isRunning && headline(s) ? `<div class="headline">\u{1F4A1} ${esc(headline(s))}</div>` : ""}
       ${s.config.imgNames && s.config.imgNames.length ? `<div class="muted" style="margin-top:6px">\u{1F5BC} \u9644\u56FE ${s.config.imgNames.length} \u5F20\uFF1A${esc(s.config.imgNames.join("\u3001"))}</div>` : ""}
       ${s.config.material ? `<details style="margin-top:8px"><summary class="muted">\u{1F4CE} \u53C2\u8003\u8D44\u6599\uFF08${s.config.material.length} \u5B57\uFF09</summary><div style="white-space:pre-wrap;max-height:260px;overflow:auto;font-size:13px">${esc(s.config.material)}</div></details>` : ""}
+      ${!isRunning && s.config.participants.some((p) => chatUrls[s.id + "|" + p.name]) ? `<details style="margin-top:8px" id="chatBox"><summary class="muted">\u{1F517} \u8FD9\u573A\u8BA8\u8BBA\u91CC\u5404\u4E2A AI \u7684\u5BF9\u8BDD\uFF08\u53EF\u4EE5\u6253\u5F00\u770B\uFF0C\u4E5F\u53EF\u4EE5\u56FA\u5B9A\u4E0B\u6765\u4EE5\u540E\u63A5\u7740\u7528\uFF09</summary>${s.config.participants.filter((p) => chatUrls[s.id + "|" + p.name]).map((p) => {
+    const u = chatUrls[s.id + "|" + p.name];
+    const on = pinned[p.source] && pinned[p.source].url === u;
+    return `<div class="row" style="align-items:center;margin-top:4px"><div><b>${esc(p.name)}</b> \xB7 <a href="${esc(u)}" target="_blank" rel="noopener">\u6253\u5F00\u8FD9\u4E2A\u5BF9\u8BDD</a></div><button class="small fit" data-pin="${esc(p.name)}" ${on ? "disabled" : ""}>${on ? "\u{1F4CC} \u5DF2\u56FA\u5B9A" : "\u{1F4CC} \u56FA\u5B9A\uFF1A\u4EE5\u540E\u90FD\u63A5\u7740\u5B83"}</button></div>`;
+  }).join("")}<div class="row" style="margin-top:6px"><button class="small fit" data-pin="*">\u{1F4CC} \u5168\u90E8\u56FA\u5B9A</button><span class="muted">\u56FA\u5B9A\u540E\uFF0C\u65B0\u8BA8\u8BBA\u91CC\u8FD9\u4E9B AI \u4F1A\u81EA\u52A8\u63A5\u7740\u8FD9\u91CC\u7684\u5BF9\u8BDD\u3002\u5728\u300C\u65B0\u7684\u5706\u684C\u8BA8\u8BBA\u300D\u91CC\u53EF\u4EE5\u770B\u5230\u548C\u53D6\u6D88\u3002</span></div></details>` : ""}
       <div style="margin-top:8px">${s.config.participants.map((p) => `<span class="tag ptag ${p.muted ? "muted-p" : ""}" data-mute="${esc(p.name)}" title="${p.muted ? "\u5DF2\u8BF7\u51FA\u672C\u573A\u3002\u70B9\u4E00\u4E0B\u8BF7\u56DE\u6765" : "\u70B9\u4E00\u4E0B\uFF1A\u540E\u9762\u7684\u8F6E\u6B21\u4E0D\u518D\u8BF7\u5B83\uFF08\u6BD4\u5982\u5B83\u603B\u662F\u62D2\u7B54\u6216\u8DD1\u9898\uFF09"}" style="color:${p.color};background:transparent;border:1px solid ${p.color}">${p.muted ? "\u{1F507} " : ""}${esc(p.name)}${p.roleName ? " \xB7 " + esc(p.roleName) : ""}</span>`).join(" ")}</div>
     </div><div id="statusbar" class="statusbar" style="display:none"></div>${s.notice ? `<div class="card warn">${esc(s.notice)}</div>` : ""}<div id="msgs" class="${reportOnly[s.id] && !isRunning ? "rep" : ""}">${s.messages.map(msgHtml).join("")}</div><div class="composer" id="composer"></div>`;
   $("#export").onclick = () => exportMd(s);
   if ($("#shareImg")) $("#shareImg").onclick = () => shareImage(s);
+  if ($("#chatBox")) $("#chatBox").onclick = (e) => {
+    const b = e.target.closest("[data-pin]");
+    if (!b) return;
+    for (const p of s.config.participants) {
+      const u = chatUrls[s.id + "|" + p.name];
+      if (u && p.source !== "manual" && (b.dataset.pin === "*" || b.dataset.pin === p.name)) pinned[p.source] = { url: u, at: Date.now() };
+    }
+    LS.set("pinned", pinned);
+    renderSession();
+    $("#chatBox").open = true;
+  };
   statusSig = "";
   $("#foldAll").onclick = () => {
     noFold = !noFold;
