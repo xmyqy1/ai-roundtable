@@ -1056,16 +1056,26 @@ function renderNewDebate() {
   $("#view").innerHTML = `
     <div id="nd" class="${LS.get("simpleMode", true) ? "simple" : ""}">
     <div class="row" style="align-items:center"><h2>\u65B0\u7684\u5706\u684C\u8BA8\u8BBA</h2><button class="fit small" id="modeTgl"></button></div>
-    <div class="card muted">\u7B2C\u4E00\u6B21\u7528\uFF1F\u5148\u53BB <a href="#" data-goto-settings>\u7F51\u7AD9\u8BBE\u7F6E</a> \u5728\u8FD9\u4E2A\u6D4F\u89C8\u5668\u91CC\u767B\u5F55\u8981\u7528\u7684 AI \u7F51\u7AD9\u3002</div>
+    ${sessions.length ? "" : '<div class="card muted">\u7B2C\u4E00\u6B21\u7528\uFF1F\u5148\u53BB <a href="#" data-goto-settings>\u7F51\u7AD9\u8BBE\u7F6E</a> \u5728\u8FD9\u4E2A\u6D4F\u89C8\u5668\u91CC\u767B\u5F55\u8981\u7528\u7684 AI \u7F51\u7AD9\u3002</div>'}
     <div class="card">
-      <div class="row"><div><label>\u4ECE\u6A21\u677F\u5F00\u59CB\uFF08\u53EF\u9009\uFF09</label><select id="tpl"><option value="">\u2014 \u4E0D\u7528\u6A21\u677F \u2014</option>${TEMPLATES.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join("")}</select></div></div>
-      <div class="row" style="margin-top:10px"><div><label style="margin-top:0">\u8FD9\u6B21\u8981\u505A\u4EC0\u4E48</label><select id="kind"><option value="decide">\u{1F9ED} \u505A\u51B3\u5B9A\uFF1A\u8BA8\u8BBA\u4E00\u4E2A\u95EE\u9898\uFF0C\u51FA\u51B3\u7B56\u62A5\u544A</option><option value="edit" ${(last == null ? void 0 : last.kind) === "edit" ? "selected" : ""}>\u270D\uFE0F \u4E00\u8D77\u6539\u7A3F\uFF1A\u8D34\u4E00\u4EFD\u8349\u7A3F\uFF08\u6587\u6848\u3001\u90AE\u4EF6\u3001\u63D0\u793A\u8BCD\u3001\u8BA1\u5212\u4E66\uFF09\uFF0C\u5927\u5BB6\u5404\u81EA\u6539\u3001\u4E92\u76F8\u6311\u6BDB\u75C5\uFF0C\u51FA\u4E00\u4EFD\u5B9A\u7A3F</option></select></div>
+      <div class="seg simple-only" id="kindSeg"><button data-kind="decide">\u{1F9ED} \u8BA8\u8BBA\u95EE\u9898</button><button data-kind="edit">\u270D\uFE0F \u4E00\u8D77\u6539\u7A3F</button></div>
+      <div class="row adv-only"><div><label>\u4ECE\u6A21\u677F\u5F00\u59CB\uFF08\u53EF\u9009\uFF09</label><select id="tpl"><option value="">\u2014 \u4E0D\u7528\u6A21\u677F \u2014</option>${TEMPLATES.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join("")}</select></div></div>
+      <div class="row adv-only" style="margin-top:10px"><div><label style="margin-top:0">\u8FD9\u6B21\u8981\u505A\u4EC0\u4E48</label><select id="kind"><option value="decide">\u{1F9ED} \u505A\u51B3\u5B9A\uFF1A\u8BA8\u8BBA\u4E00\u4E2A\u95EE\u9898\uFF0C\u51FA\u51B3\u7B56\u62A5\u544A</option><option value="edit" ${(last == null ? void 0 : last.kind) === "edit" ? "selected" : ""}>\u270D\uFE0F \u4E00\u8D77\u6539\u7A3F\uFF1A\u8D34\u4E00\u4EFD\u8349\u7A3F\uFF08\u6587\u6848\u3001\u90AE\u4EF6\u3001\u63D0\u793A\u8BCD\u3001\u8BA1\u5212\u4E66\uFF09\uFF0C\u5927\u5BB6\u5404\u81EA\u6539\u3001\u4E92\u76F8\u6311\u6BDB\u75C5\uFF0C\u51FA\u4E00\u4EFD\u5B9A\u7A3F</option></select></div>
         <div><label style="margin-top:0">\u5E38\u7528\u9635\u5BB9 <span class="muted">\uFF08\u8FDE\u540C\u5404\u4F4D\u7684\u5BF9\u8BDD\u7F51\u5740\u4E00\u8D77\u4FDD\u5B58\uFF09</span></label><select id="lu"></select></div></div>
       <div id="draftBox" style="display:none"><label>\u8981\u4FEE\u6539\u7684\u539F\u7A3F</label><textarea id="draft" rows="7" placeholder="\u628A\u8981\u6539\u7684\u8349\u7A3F\u8D34\u5728\u8FD9\u91CC\u3002\u4E0B\u9762\u7684\u300C\u95EE\u9898\u300D\u91CC\u5199\u6E05\u695A\u8981\u6C42\uFF0C\u6BD4\u5982\uFF1A\u7528\u9014\u3001\u7ED9\u8C01\u770B\u3001\u60F3\u8981\u7684\u98CE\u683C\u3001\u4E0D\u80FD\u6539\u7684\u5730\u65B9\u3002"></textarea></div>
-      <label id="qLabel">\u4F60\u8981\u51B3\u7B56\u7684\u95EE\u9898\uFF08\u80CC\u666F\u4FE1\u606F\u3001\u7EA6\u675F\u6761\u4EF6\u5199\u5F97\u8D8A\u5177\u4F53\uFF0C\u8BA8\u8BBA\u8D8A\u6709\u7528\uFF09</label>
+      <label id="qLabel">\u60F3\u8BA8\u8BBA\u4EC0\u4E48\uFF1F\uFF08\u80CC\u666F\u548C\u9650\u5236\u5199\u5F97\u8D8A\u5177\u4F53\uFF0C\u8BA8\u8BBA\u8D8A\u6709\u7528\uFF09</label>
       <textarea id="q" rows="5" placeholder="\u4F8B\u5982\uFF1A\u6211\u5728\u8003\u8651\u8F9E\u804C\u521B\u4E1A\u505A\u72EC\u7ACB\u5F00\u53D1\uFF0C\u76EE\u524D\u5B58\u6B3E\u591F\u751F\u6D3B 18 \u4E2A\u6708\u2026\u2026\u8BE5\u4E0D\u8BE5\u73B0\u5728\u8F9E\u804C\uFF1F">${esc((last == null ? void 0 : last.questionDraft) || "")}</textarea>
-      ${favHtml("q")}
-      <div class="simple-only muted" id="lineup" style="margin-top:10px"></div>
+      <div class="adv-only">${favHtml("q")}</div>
+      <div class="simple-only">
+        <label>\u8BF7\u8C01\u6765\u8BA8\u8BBA <span class="muted">\uFF08\u70B9\u4E00\u4E0B\u9009\u4E2D\u6216\u53D6\u6D88\uFF09</span></label>
+        <div class="aics" id="aics"></div>
+        <div class="row" style="margin-top:10px;align-items:center;justify-content:flex-start;gap:8px 18px;flex-wrap:wrap">
+          <div class="fit">\u{1F3A4} \u4E3B\u6301 <select id="hostS" style="width:auto"></select></div>
+          <div class="fit">\u2696\uFE0F \u6700\u540E\u603B\u7ED3 <select id="judgeS" style="width:auto"></select></div>
+          <div class="fit muted" id="lineup"></div>
+        </div>
+        <div class="tools"><button class="small" id="tMat">\u{1F4CE} \u52A0\u8D44\u6599\u3001\u6587\u4EF6\u3001\u56FE\u7247</button><button class="small" id="tOld">\u{1F517} \u63A5\u7740\u4EE5\u524D\u7684\u5BF9\u8BDD</button></div>
+      </div>
       <details id="oldBox" style="margin-top:10px"><summary>\u{1F517} \u63A5\u7740\u4EE5\u524D\u548C AI \u804A\u8FC7\u7684\u5BF9\u8BDD <span class="muted">\uFF08AI \u4F1A\u8BB0\u5F97\u90A3\u4E2A\u5BF9\u8BDD\u91CC\u5B66\u8FC7\u7684\u5185\u5BB9\uFF09</span></summary>
         <textarea id="oldUrls" rows="3" style="margin-top:8px" placeholder="\u6253\u5F00\u4EE5\u524D\u7684\u90A3\u4E2A\u5BF9\u8BDD\uFF0C\u590D\u5236\u6D4F\u89C8\u5668\u5730\u5740\u680F\u7684\u7F51\u5740\uFF0C\u8D34\u5230\u8FD9\u91CC\u3002\u53EF\u4EE5\u8D34\u597D\u51E0\u4E2A\uFF0C\u4E00\u884C\u4E00\u4E2A\u3002\u5706\u684C\u4F1A\u81EA\u5DF1\u8BA4\u51FA\u662F\u54EA\u4E2A AI\uFF0C\u6CA1\u8D34\u7684 AI \u5C31\u5F00\u65B0\u5BF9\u8BDD\u3002"></textarea>
         <div id="oldInfo" class="muted"></div>
@@ -1126,14 +1136,87 @@ function renderNewDebate() {
     <div class="row" style="align-items:center;justify-content:flex-start"><button class="primary fit" id="start" style="padding:10px 24px">\u5F00\u59CB\u8BA8\u8BBA</button>
       <button class="fit" id="chk" title="\u4F9D\u6B21\u6253\u5F00\u8FD9\u6B21\u8981\u7528\u7684 AI \u7F51\u9875\uFF0C\u770B\u80FD\u4E0D\u80FD\u627E\u5230\u804A\u5929\u8F93\u5165\u6846\u3002\u4E0D\u4F1A\u53D1\u4EFB\u4F55\u6D88\u606F\u3002">\u{1F50D} \u5148\u68C0\u67E5\u8FD9\u51E0\u4F4D\u662F\u5426\u5C31\u7EEA</button><div class="muted" id="chkOut"></div></div></div>`;
   const box = $("#parts");
+  const CORE = ["claude", "chatgpt", "dola", "gemini", "deepseek", "copilot", "kimi"].filter((k) => sites[k]);
+  const rowSrc = (r) => r.querySelector("[data-p=source]").value;
   const lineup = () => {
-    const names = [...box.children].map((r) => r.querySelector("[data-p=name]").value.trim()).filter(Boolean);
-    const j = $("#judge").value;
-    $("#lineup").innerHTML = `\u8FD9\u6B21\u7531 <b>${esc(names.join("\u3001"))}</b> ${$("#untilDone").checked ? "\u8BA8\u8BBA\u5230\u6709\u7ED3\u8BBA\u4E3A\u6B62\uFF08\u6700\u591A " + esc($("#rounds").value) + " \u8F6E\uFF09" : "\u8BA8\u8BBA " + esc($("#rounds").value) + " \u8F6E"}${j === "none" ? "" : "\uFF0C" + esc(sourceLabel(j).replace(" \u7F51\u9875\u7248", "")) + " \u5F53\u88C1\u5224"}\u3002${(() => {
-      const pk = [...new Set([...box.children].map((r) => r.querySelector("[data-p=source]").value))].filter((k) => pinned[k] && sites[k]);
-      return pk.length ? "\u{1F4CC} " + esc(pk.map((k) => sites[k].name).join("\u3001")) + " \u63A5\u7740\u56FA\u5B9A\u7684\u5BF9\u8BDD\u3002" : "";
-    })()}\u60F3\u6362\u4EBA\u3001\u6307\u5B9A\u4EE5\u524D\u7684\u5BF9\u8BDD\u3001\u6539\u8F6E\u6570\uFF0C\u70B9\u53F3\u4E0A\u89D2\u300C\u5B8C\u6574\u8BBE\u7F6E\u300D\u3002`;
+    const rows = [...box.children];
+    const srcs = rows.map(rowSrc);
+    const shown = [.../* @__PURE__ */ new Set([...CORE, ...srcs])];
+    $("#aics").innerHTML = shown.map((k) => {
+      const on = srcs.includes(k);
+      const nm = k === "manual" ? "\u624B\u52A8\u590D\u5236\u7C98\u8D34" : sites[k].name;
+      return `<button class="aic ${on ? "on" : ""}" data-aic="${k}" title="${on ? "\u70B9\u4E00\u4E0B\uFF1A\u8FD9\u6B21\u4E0D\u8BF7\u5B83" : "\u70B9\u4E00\u4E0B\uFF1A\u8BF7\u5B83\u53C2\u52A0"}">${k === "manual" ? "\u270B" : dot(k)} ${esc(nm)}${pinned[k] ? " \u{1F4CC}" : ""}${on ? " \u2713" : ""}</button>`;
+    }).join("") + `<select id="aicMore" class="aic" style="width:auto"><option value="">\uFF0B \u66F4\u591A AI\u2026</option>${keys.filter((k) => !shown.includes(k)).map((k) => `<option value="${k}">${esc(sites[k].name)}</option>`).join("")}${shown.includes("manual") ? "" : '<option value="manual">\u624B\u52A8\u590D\u5236\u7C98\u8D34\uFF08\u4EFB\u4F55 AI\uFF09</option>'}</select>`;
+    const host = rows.find((r) => r.querySelector("[data-p=roleName]").value === "\u4E3B\u6301\u4EBA");
+    $("#hostS").innerHTML = `<option value="">\u4E0D\u8BBE\u4E3B\u6301\u4EBA</option>` + rows.map((r, i) => `<option value="${i}" ${r === host ? "selected" : ""}>${esc(r.querySelector("[data-p=name]").value)}</option>`).join("");
+    $("#judgeS").innerHTML = $("#judge").innerHTML;
+    $("#judgeS").value = $("#judge").value;
+    $("#lineup").textContent = $("#untilDone").checked ? `\u8BA8\u8BBA\u5230\u6709\u7ED3\u8BBA\u4E3A\u6B62\uFF0C\u6700\u591A ${$("#rounds").value} \u8F6E` : `\u8BA8\u8BBA ${$("#rounds").value} \u8F6E`;
+    $("#kindSeg").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.kind === $("#kind").value));
   };
+  const setRole = (row, name) => {
+    const r = roleOf(name);
+    row.querySelector("[data-p=roleName]").value = r.name;
+    row.querySelector("[data-p=rolePrompt]").value = r.prompt;
+  };
+  const freeRole = () => {
+    const used = new Set([...box.children].map((r) => r.querySelector("[data-p=roleName]").value));
+    return ["\u63D0\u6848\u8005", "\u53CD\u65B9\u8FA9\u624B", "\u52A1\u5B9E\u6D3E", "\u521B\u65B0\u6D3E", "\u7528\u6237\u4EE3\u8A00\u4EBA", "\u98CE\u9669\u5B98", "\u6570\u636E\u5206\u6790\u5E08", "\u7B97\u8D26\u7684"].find((n) => !used.has(n)) || "\u81EA\u7531\u53D1\u8A00";
+  };
+  $("#aics").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-aic]");
+    if (!b) return;
+    const k = b.dataset.aic;
+    const mine = [...box.children].filter((r) => rowSrc(r) === k);
+    if (mine.length) {
+      if (box.children.length - mine.length < 1) return alert("\u81F3\u5C11\u8981\u7559\u4E00\u4F4D\u3002");
+      mine.forEach((r) => r.remove());
+    } else {
+      const r = roleOf(freeRole());
+      box.insertAdjacentHTML("beforeend", partRow({ source: k, name: k === "manual" ? "\u624B\u52A8" : sites[k].name, roleName: r.name, rolePrompt: r.prompt }));
+    }
+    lineup();
+  });
+  $("#aics").addEventListener("change", (e) => {
+    if (e.target.id !== "aicMore" || !e.target.value) return;
+    const k = e.target.value;
+    const r = roleOf(freeRole());
+    box.insertAdjacentHTML("beforeend", partRow({ source: k, name: k === "manual" ? "\u624B\u52A8" : sites[k].name, roleName: r.name, rolePrompt: r.prompt }));
+    lineup();
+  });
+  $("#hostS").onchange = () => {
+    const rows = [...box.children];
+    rows.forEach((r) => {
+      if (r.querySelector("[data-p=roleName]").value === "\u4E3B\u6301\u4EBA") setRole(r, "\u81EA\u7531\u53D1\u8A00");
+    });
+    const v = $("#hostS").value;
+    if (v !== "") {
+      const r = rows[Number(v)];
+      setRole(r, "\u4E3B\u6301\u4EBA");
+      box.insertBefore(r, box.firstChild);
+    }
+    rows.forEach((r) => {
+      if (r.querySelector("[data-p=roleName]").value === "\u81EA\u7531\u53D1\u8A00") setRole(r, freeRole());
+    });
+    lineup();
+  };
+  $("#judgeS").onchange = () => {
+    $("#judge").value = $("#judgeS").value;
+    $("#judge").dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  $("#kindSeg").onclick = (e) => {
+    const b = e.target.closest("[data-kind]");
+    if (!b) return;
+    $("#kind").value = b.dataset.kind;
+    $("#kind").dispatchEvent(new Event("change"));
+    lineup();
+  };
+  for (const [btn, det] of [["#tMat", "#matBox"], ["#tOld", "#oldBox"]]) $(btn).onclick = () => {
+    const d = $(det);
+    d.open = !d.open;
+    if (d.open) d.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  new MutationObserver(() => lineup()).observe(box, { childList: true });
   const modeUi = () => {
     const sm = $("#nd").classList.contains("simple");
     $("#modeTgl").textContent = sm ? "\u2699\uFE0F \u5B8C\u6574\u8BBE\u7F6E" : "\u2728 \u56DE\u5230\u7B80\u5355\u6A21\u5F0F";
@@ -1148,7 +1231,7 @@ function renderNewDebate() {
   const kindUi = () => {
     const ed = $("#kind").value === "edit";
     $("#draftBox").style.display = ed ? "" : "none";
-    $("#qLabel").textContent = ed ? "\u4FEE\u6539\u8981\u6C42\uFF08\u7528\u9014\u3001\u7ED9\u8C01\u770B\u3001\u60F3\u8981\u7684\u98CE\u683C\u3001\u4E0D\u80FD\u6539\u7684\u5730\u65B9\uFF09" : "\u4F60\u8981\u51B3\u7B56\u7684\u95EE\u9898\uFF08\u80CC\u666F\u4FE1\u606F\u3001\u7EA6\u675F\u6761\u4EF6\u5199\u5F97\u8D8A\u5177\u4F53\uFF0C\u8BA8\u8BBA\u8D8A\u6709\u7528\uFF09";
+    $("#qLabel").textContent = ed ? "\u4FEE\u6539\u8981\u6C42\uFF08\u7528\u9014\u3001\u7ED9\u8C01\u770B\u3001\u60F3\u8981\u7684\u98CE\u683C\u3001\u4E0D\u80FD\u6539\u7684\u5730\u65B9\uFF09" : "\u60F3\u8BA8\u8BBA\u4EC0\u4E48\uFF1F\uFF08\u80CC\u666F\u548C\u9650\u5236\u5199\u5F97\u8D8A\u5177\u4F53\uFF0C\u8BA8\u8BBA\u8D8A\u6709\u7528\uFF09";
     $("#q").placeholder = ed ? "\u4F8B\u5982\uFF1A\u8FD9\u662F\u7ED9 Seedance \u7528\u7684 15 \u79D2\u6253\u6597\u955C\u5934\u63D0\u793A\u8BCD\uFF0C\u8BF7\u6309\u5B98\u65B9\u5199\u6CD5\u6539\u5F97\u66F4\u7A33\u5B9A\uFF0C\u89D2\u8272\u8BBE\u5B9A\u4E0D\u8981\u52A8\u3002" : "\u4F8B\u5982\uFF1A\u6211\u5728\u8003\u8651\u8F9E\u804C\u521B\u4E1A\u505A\u72EC\u7ACB\u5F00\u53D1\uFF0C\u76EE\u524D\u5B58\u6B3E\u591F\u751F\u6D3B 18 \u4E2A\u6708\u2026\u2026\u8BE5\u4E0D\u8BE5\u73B0\u5728\u8F9E\u804C\uFF1F";
   };
   $("#kind").onchange = kindUi;
@@ -1202,7 +1285,7 @@ function renderNewDebate() {
   const pinUi = () => {
     const ks = Object.keys(pinned).filter((k) => sites[k]);
     $("#pinList").innerHTML = ks.length ? `<div class="muted" style="margin-top:8px">\u{1F4CC} \u5DF2\u56FA\u5B9A\u7684\u5BF9\u8BDD\uFF08\u8FD9\u4E9B AI \u6BCF\u6B21\u90FD\u4F1A\u63A5\u7740\u540C\u4E00\u4E2A\u5BF9\u8BDD\u53D1\u8A00\uFF0C\u6240\u4EE5\u8BB0\u5F97\u4EE5\u524D\u5B66\u8FC7\u7684\u5185\u5BB9\uFF09\uFF1A</div>` + ks.map((k) => `<div class="row" style="align-items:center;margin-top:4px"><div><b>${esc(sites[k].name)}</b> \xB7 <a href="${esc(pinned[k].url)}" target="_blank" rel="noopener">\u6253\u5F00\u8FD9\u4E2A\u5BF9\u8BDD\u770B\u770B</a> <span class="muted">${esc(pinned[k].url.replace(/^https?:\/\//, "").slice(0, 46))}</span></div><button class="small fit" data-unpin="${k}">\u53D6\u6D88\u56FA\u5B9A</button></div>`).join("") : "";
-    if (ks.length) $("#oldBox").open = true;
+    $("#tOld").textContent = ks.length ? `\u{1F517} \u63A5\u7740\u4EE5\u524D\u7684\u5BF9\u8BDD\uFF08\u5DF2\u56FA\u5B9A ${ks.length} \u4E2A\uFF09` : "\u{1F517} \u63A5\u7740\u4EE5\u524D\u7684\u5BF9\u8BDD";
   };
   pinUi();
   $("#pinList").onclick = (e) => {

@@ -698,16 +698,26 @@ function renderNewDebate() {
   $('#view').innerHTML = `
     <div id="nd" class="${LS.get('simpleMode', true) ? 'simple' : ''}">
     <div class="row" style="align-items:center"><h2>新的圆桌讨论</h2><button class="fit small" id="modeTgl"></button></div>
-    <div class="card muted">第一次用？先去 <a href="#" data-goto-settings>网站设置</a> 在这个浏览器里登录要用的 AI 网站。</div>
+    ${sessions.length ? '' : '<div class="card muted">第一次用？先去 <a href="#" data-goto-settings>网站设置</a> 在这个浏览器里登录要用的 AI 网站。</div>'}
     <div class="card">
-      <div class="row"><div><label>从模板开始（可选）</label><select id="tpl"><option value="">— 不用模板 —</option>${TEMPLATES.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join('')}</select></div></div>
-      <div class="row" style="margin-top:10px"><div><label style="margin-top:0">这次要做什么</label><select id="kind"><option value="decide">🧭 做决定：讨论一个问题，出决策报告</option><option value="edit" ${last?.kind === 'edit' ? 'selected' : ''}>✍️ 一起改稿：贴一份草稿（文案、邮件、提示词、计划书），大家各自改、互相挑毛病，出一份定稿</option></select></div>
+      <div class="seg simple-only" id="kindSeg"><button data-kind="decide">🧭 讨论问题</button><button data-kind="edit">✍️ 一起改稿</button></div>
+      <div class="row adv-only"><div><label>从模板开始（可选）</label><select id="tpl"><option value="">— 不用模板 —</option>${TEMPLATES.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join('')}</select></div></div>
+      <div class="row adv-only" style="margin-top:10px"><div><label style="margin-top:0">这次要做什么</label><select id="kind"><option value="decide">🧭 做决定：讨论一个问题，出决策报告</option><option value="edit" ${last?.kind === 'edit' ? 'selected' : ''}>✍️ 一起改稿：贴一份草稿（文案、邮件、提示词、计划书），大家各自改、互相挑毛病，出一份定稿</option></select></div>
         <div><label style="margin-top:0">常用阵容 <span class="muted">（连同各位的对话网址一起保存）</span></label><select id="lu"></select></div></div>
       <div id="draftBox" style="display:none"><label>要修改的原稿</label><textarea id="draft" rows="7" placeholder="把要改的草稿贴在这里。下面的「问题」里写清楚要求，比如：用途、给谁看、想要的风格、不能改的地方。"></textarea></div>
-      <label id="qLabel">你要决策的问题（背景信息、约束条件写得越具体，讨论越有用）</label>
+      <label id="qLabel">想讨论什么？（背景和限制写得越具体，讨论越有用）</label>
       <textarea id="q" rows="5" placeholder="例如：我在考虑辞职创业做独立开发，目前存款够生活 18 个月……该不该现在辞职？">${esc(last?.questionDraft || '')}</textarea>
-      ${favHtml('q')}
-      <div class="simple-only muted" id="lineup" style="margin-top:10px"></div>
+      <div class="adv-only">${favHtml('q')}</div>
+      <div class="simple-only">
+        <label>请谁来讨论 <span class="muted">（点一下选中或取消）</span></label>
+        <div class="aics" id="aics"></div>
+        <div class="row" style="margin-top:10px;align-items:center;justify-content:flex-start;gap:8px 18px;flex-wrap:wrap">
+          <div class="fit">🎤 主持 <select id="hostS" style="width:auto"></select></div>
+          <div class="fit">⚖️ 最后总结 <select id="judgeS" style="width:auto"></select></div>
+          <div class="fit muted" id="lineup"></div>
+        </div>
+        <div class="tools"><button class="small" id="tMat">📎 加资料、文件、图片</button><button class="small" id="tOld">🔗 接着以前的对话</button></div>
+      </div>
       <details id="oldBox" style="margin-top:10px"><summary>🔗 接着以前和 AI 聊过的对话 <span class="muted">（AI 会记得那个对话里学过的内容）</span></summary>
         <textarea id="oldUrls" rows="3" style="margin-top:8px" placeholder="打开以前的那个对话，复制浏览器地址栏的网址，贴到这里。可以贴好几个，一行一个。圆桌会自己认出是哪个 AI，没贴的 AI 就开新对话。"></textarea>
         <div id="oldInfo" class="muted"></div>
@@ -769,16 +779,48 @@ function renderNewDebate() {
       <button class="fit" id="chk" title="依次打开这次要用的 AI 网页，看能不能找到聊天输入框。不会发任何消息。">🔍 先检查这几位是否就绪</button><div class="muted" id="chkOut"></div></div></div>`;
 
   const box = $('#parts');
+  const CORE = ['claude', 'chatgpt', 'dola', 'gemini', 'deepseek', 'copilot', 'kimi'].filter((k) => sites[k]);
+  const rowSrc = (r) => r.querySelector('[data-p=source]').value;
   const lineup = () => {
-    const names = [...box.children].map((r) => r.querySelector('[data-p=name]').value.trim()).filter(Boolean);
-    const j = $('#judge').value;
-    $('#lineup').innerHTML = `这次由 <b>${esc(names.join('、'))}</b> ${$('#untilDone').checked ? '讨论到有结论为止（最多 ' + esc($('#rounds').value) + ' 轮）' : '讨论 ' + esc($('#rounds').value) + ' 轮'}${j === 'none' ? '' : '，' + esc(sourceLabel(j).replace(' 网页版', '')) + ' 当裁判'}。${(() => { const pk = [...new Set([...box.children].map((r) => r.querySelector('[data-p=source]').value))].filter((k) => pinned[k] && sites[k]); return pk.length ? '📌 ' + esc(pk.map((k) => sites[k].name).join('、')) + ' 接着固定的对话。' : ''; })()}想换人、指定以前的对话、改轮数，点右上角「完整设置」。`;
+    const rows = [...box.children]; const srcs = rows.map(rowSrc);
+    const shown = [...new Set([...CORE, ...srcs])];
+    $('#aics').innerHTML = shown.map((k) => { const on = srcs.includes(k); const nm = k === 'manual' ? '手动复制粘贴' : sites[k].name; return `<button class="aic ${on ? 'on' : ''}" data-aic="${k}" title="${on ? '点一下：这次不请它' : '点一下：请它参加'}">${k === 'manual' ? '✋' : dot(k)} ${esc(nm)}${pinned[k] ? ' 📌' : ''}${on ? ' ✓' : ''}</button>`; }).join('') +
+      `<select id="aicMore" class="aic" style="width:auto"><option value="">＋ 更多 AI…</option>${keys.filter((k) => !shown.includes(k)).map((k) => `<option value="${k}">${esc(sites[k].name)}</option>`).join('')}${shown.includes('manual') ? '' : '<option value="manual">手动复制粘贴（任何 AI）</option>'}</select>`;
+    const host = rows.find((r) => r.querySelector('[data-p=roleName]').value === '主持人');
+    $('#hostS').innerHTML = `<option value="">不设主持人</option>` + rows.map((r, i) => `<option value="${i}" ${r === host ? 'selected' : ''}>${esc(r.querySelector('[data-p=name]').value)}</option>`).join('');
+    $('#judgeS').innerHTML = $('#judge').innerHTML; $('#judgeS').value = $('#judge').value;
+    $('#lineup').textContent = $('#untilDone').checked ? `讨论到有结论为止，最多 ${$('#rounds').value} 轮` : `讨论 ${$('#rounds').value} 轮`;
+    $('#kindSeg').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.kind === $('#kind').value));
   };
+  const setRole = (row, name) => { const r = roleOf(name); row.querySelector('[data-p=roleName]').value = r.name; row.querySelector('[data-p=rolePrompt]').value = r.prompt; };
+  const freeRole = () => { const used = new Set([...box.children].map((r) => r.querySelector('[data-p=roleName]').value)); return (['提案者', '反方辩手', '务实派', '创新派', '用户代言人', '风险官', '数据分析师', '算账的'].find((n) => !used.has(n))) || '自由发言'; };
+  $('#aics').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-aic]'); if (!b) return; const k = b.dataset.aic;
+    const mine = [...box.children].filter((r) => rowSrc(r) === k);
+    if (mine.length) { if (box.children.length - mine.length < 1) return alert('至少要留一位。'); mine.forEach((r) => r.remove()); }
+    else { const r = roleOf(freeRole()); box.insertAdjacentHTML('beforeend', partRow({ source: k, name: k === 'manual' ? '手动' : sites[k].name, roleName: r.name, rolePrompt: r.prompt })); }
+    lineup();
+  });
+  $('#aics').addEventListener('change', (e) => {
+    if (e.target.id !== 'aicMore' || !e.target.value) return; const k = e.target.value; const r = roleOf(freeRole());
+    box.insertAdjacentHTML('beforeend', partRow({ source: k, name: k === 'manual' ? '手动' : sites[k].name, roleName: r.name, rolePrompt: r.prompt })); lineup();
+  });
+  $('#hostS').onchange = () => {
+    const rows = [...box.children];
+    rows.forEach((r) => { if (r.querySelector('[data-p=roleName]').value === '主持人') setRole(r, '自由发言'); });
+    const v = $('#hostS').value; if (v !== '') { const r = rows[Number(v)]; setRole(r, '主持人'); box.insertBefore(r, box.firstChild); }
+    rows.forEach((r) => { if (r.querySelector('[data-p=roleName]').value === '自由发言') setRole(r, freeRole()); });
+    lineup();
+  };
+  $('#judgeS').onchange = () => { $('#judge').value = $('#judgeS').value; $('#judge').dispatchEvent(new Event('change', { bubbles: true })); };
+  $('#kindSeg').onclick = (e) => { const b = e.target.closest('[data-kind]'); if (!b) return; $('#kind').value = b.dataset.kind; $('#kind').dispatchEvent(new Event('change')); lineup(); };
+  for (const [btn, det] of [['#tMat', '#matBox'], ['#tOld', '#oldBox']]) $(btn).onclick = () => { const d = $(det); d.open = !d.open; if (d.open) d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  new MutationObserver(() => lineup()).observe(box, { childList: true });
   const modeUi = () => { const sm = $('#nd').classList.contains('simple'); $('#modeTgl').textContent = sm ? '⚙️ 完整设置' : '✨ 回到简单模式'; lineup(); };
   $('#modeTgl').onclick = () => { const sm = $('#nd').classList.toggle('simple'); LS.set('simpleMode', sm); modeUi(); };
   modeUi();
   // 这次要做什么：做决定 / 一起改稿
-  const kindUi = () => { const ed = $('#kind').value === 'edit'; $('#draftBox').style.display = ed ? '' : 'none'; $('#qLabel').textContent = ed ? '修改要求（用途、给谁看、想要的风格、不能改的地方）' : '你要决策的问题（背景信息、约束条件写得越具体，讨论越有用）'; $('#q').placeholder = ed ? '例如：这是给 Seedance 用的 15 秒打斗镜头提示词，请按官方写法改得更稳定，角色设定不要动。' : '例如：我在考虑辞职创业做独立开发，目前存款够生活 18 个月……该不该现在辞职？'; };
+  const kindUi = () => { const ed = $('#kind').value === 'edit'; $('#draftBox').style.display = ed ? '' : 'none'; $('#qLabel').textContent = ed ? '修改要求（用途、给谁看、想要的风格、不能改的地方）' : '想讨论什么？（背景和限制写得越具体，讨论越有用）'; $('#q').placeholder = ed ? '例如：这是给 Seedance 用的 15 秒打斗镜头提示词，请按官方写法改得更稳定，角色设定不要动。' : '例如：我在考虑辞职创业做独立开发，目前存款够生活 18 个月……该不该现在辞职？'; };
   $('#kind').onchange = kindUi; kindUi();
   // 常用阵容
   const luUi = () => { $('#lu').innerHTML = `<option value="">— 选一个常用阵容 —</option>${BUILTIN_LU.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}${lineups.map((x) => `<option value="${x.id}">${esc(x.name)}（${x.participants.length} 位）</option>`).join('')}<option value="__save">💾 把现在的阵容存下来…</option>${lineups.length ? '<option value="__del">🗑 删除一个阵容…</option>' : ''}`; };
@@ -812,7 +854,7 @@ function renderNewDebate() {
   const pinUi = () => {
     const ks = Object.keys(pinned).filter((k) => sites[k]);
     $('#pinList').innerHTML = ks.length ? `<div class="muted" style="margin-top:8px">📌 已固定的对话（这些 AI 每次都会接着同一个对话发言，所以记得以前学过的内容）：</div>` + ks.map((k) => `<div class="row" style="align-items:center;margin-top:4px"><div><b>${esc(sites[k].name)}</b> · <a href="${esc(pinned[k].url)}" target="_blank" rel="noopener">打开这个对话看看</a> <span class="muted">${esc(pinned[k].url.replace(/^https?:\/\//, '').slice(0, 46))}</span></div><button class="small fit" data-unpin="${k}">取消固定</button></div>`).join('') : '';
-    if (ks.length) $('#oldBox').open = true;
+    $('#tOld').textContent = ks.length ? `🔗 接着以前的对话（已固定 ${ks.length} 个）` : '🔗 接着以前的对话';
   };
   pinUi();
   $('#pinList').onclick = (e) => { const b = e.target.closest('[data-unpin]'); if (!b) return; delete pinned[b.dataset.unpin]; LS.set('pinned', pinned); pinUi(); lineup(); };

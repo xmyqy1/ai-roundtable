@@ -119,6 +119,15 @@ details.fold[open] .sum { display: none; }
 }
 .headline{margin-top:10px;padding:10px 12px;border-left:4px solid #c2602f;background:rgba(194,96,47,.09);font-weight:600;font-size:16px;border-radius:6px}
 .thumbs{margin-top:6px}.thumb{position:relative;display:inline-block;margin-right:8px}.thumb img{height:60px;border-radius:6px;border:1px solid #ccc;display:block}.thumb .x{position:absolute;top:-6px;right:-6px}
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+.seg button { border: none; border-radius: 0; padding: 7px 16px; background: transparent; color: var(--muted); }
+.seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.aics { display: flex; flex-wrap: wrap; gap: 8px; }
+.aic { border-radius: 99px; padding: 6px 14px; color: var(--muted); background: var(--bg); }
+button.aic.on { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 600; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+#nd.simple #matBox:not([open]), #nd.simple #oldBox:not([open]) { display: none; }
+#nd.simple #qLabel { font-size: 16px; color: var(--text); font-weight: 600; }
 </style>
 </head>
 <body>
