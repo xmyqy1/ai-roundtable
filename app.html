@@ -87,6 +87,10 @@ details.fold .more::after { content: "展开全文 ▾"; }
 details.fold[open] .more::after { content: "收起 ▴"; }
 details.fold[open] .sum { display: none; }
 .dig { margin-top: 10px; align-items: center; }
+.olbox { margin: 0 0 6px 30px; border-left: 2px solid var(--line); }
+.ol { font-size: 12px; color: var(--muted); padding: 2px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ol:hover { color: var(--accent); } .ol-r { color: var(--text); font-weight: 600; margin-top: 2px; }
+.favbox .chip { font-size: 12px; padding: 1px 8px; } .favbox button { border-radius: 99px; color: var(--muted); }
 #nd.simple .adv-only { display: none; } #nd:not(.simple) .simple-only { display: none; }
 #nd h2 { margin: 0 0 12px; }
 .ptag { cursor: pointer; } .ptag.muted-p { opacity: .45; text-decoration: line-through; }
