@@ -291,6 +291,46 @@ async function askWeb(siteKey, key, text, onProgress, fresh, onStatus = () => {}
   });
 }
 
+// ===== 检查网站是否就绪：只打开网页看有没有聊天输入框，不发任何消息 =====
+var siteStatus = LS.get('siteStatus', {});
+function dot(k) { const st = siteStatus[k]; return !st || Date.now() - st.at > 12 * 3600000 ? '⚪' : st.ok ? '🟢' : '🔴'; }
+async function checkSite(k) {
+  const site = getSite(k); const key = 'check|' + k; let ok = false;
+  try {
+    const st = await ensureTab(key, site, true);
+    try { await chrome.tabs.update(st.tabId, { active: true }); } catch {}
+    await chrome.scripting.executeScript({ target: { tabId: st.tabId }, files: ['content.js'] });
+    ok = await new Promise((res) => {
+      const port = chrome.tabs.connect(st.tabId, { name: 'ai-roundtable' }); let n = 0;
+      const done = (v) => { clearTimeout(timer); try { port.disconnect(); } catch {} res(v); };
+      const timer = setTimeout(() => done(false), 12000);
+      port.onMessage.addListener((m) => {
+        if (m.type !== 'pong') return;
+        if (m.hasInput) done(true); else if (++n < 6) setTimeout(() => { try { port.postMessage({ type: 'ping', cfg: site }); } catch { done(false); } }, 1200); else done(false);
+      });
+      port.onDisconnect.addListener(() => done(false));
+      port.postMessage({ type: 'ping', cfg: site });
+    });
+  } catch { ok = false; }
+  siteStatus[k] = { ok, at: Date.now() }; LS.set('siteStatus', siteStatus);
+  // 就绪的网页关掉；没就绪的留着，方便你直接登录
+  if (ok && webTabs[key]) { chrome.tabs.remove(webTabs[key].tabId).catch(() => {}); delete webTabs[key]; }
+  return ok;
+}
+var checking = false;
+async function runCheck(keys, out, after) {
+  if (running) return alert('有讨论正在进行，等它结束再检查。');
+  if (checking) return;
+  const sites = allSites(); keys = [...new Set(keys)].filter((k) => sites[k]);
+  if (!keys.length) { out.textContent = '没有需要检查的网站（手动复制粘贴的不用检查）。'; return; }
+  checking = true;
+  try {
+    for (const k of keys) { out.textContent = `正在检查 ${sites[k].name}…（只是打开网页看一眼，不会发消息）`; await checkSite(k); if (after) after(); }
+    const bad = keys.filter((k) => !siteStatus[k].ok);
+    out.innerHTML = keys.map((k) => `${dot(k)} ${esc(sites[k].name)}`).join('　') + (bad.length ? `<div class="warn">🔴 的没找到聊天输入框，多半是还没登录。它的网页已经在右边窗口打开，登录好以后再点一次检查。</div>` : '<div>都就绪了，可以开始。</div>');
+  } finally { checking = false; }
+}
+
 // ===== 手动复制粘贴 =====
 const manualWaiters = {};
 function askManual(s, idx, prompt, fullPrompt, note) {
@@ -625,7 +665,8 @@ function renderNewDebate() {
       <div class="row"><div><label style="margin:0;color:var(--text)">🔎 事实核查：裁判总结前，让一个能联网、带来源的 AI 核查讨论里的事实和规定，并附链接</label></div>
         <select class="fit" id="fact" style="width:220px"><option value="none">不核查</option>${sourceOptions(last?.factSource && last.factSource !== 'none' ? last.factSource : '')}</select></div>
     </div></details>
-    <button class="primary" id="start" style="padding:10px 24px">开始讨论</button></div>`;
+    <div class="row" style="align-items:center;justify-content:flex-start"><button class="primary fit" id="start" style="padding:10px 24px">开始讨论</button>
+      <button class="fit" id="chk" title="依次打开这次要用的 AI 网页，看能不能找到聊天输入框。不会发任何消息。">🔍 先检查这几位是否就绪</button><div class="muted" id="chkOut"></div></div></div>`;
 
   const box = $('#parts');
   const lineup = () => {
@@ -636,6 +677,7 @@ function renderNewDebate() {
   const modeUi = () => { const sm = $('#nd').classList.contains('simple'); $('#modeTgl').textContent = sm ? '⚙️ 完整设置' : '✨ 回到简单模式'; lineup(); };
   $('#modeTgl').onclick = () => { const sm = $('#nd').classList.toggle('simple'); LS.set('simpleMode', sm); modeUi(); };
   modeUi();
+  $('#chk').onclick = () => runCheck([...[...box.children].map((r) => r.querySelector('[data-p=source]').value), $('#judge').value, $('#fact').value].filter((k) => k !== 'none' && k !== 'manual'), $('#chkOut'));
   $('#contFrom').onchange = () => {
     const old = sessions.find((x) => x.id === $('#contFrom').value); if (!old) return;
     box.innerHTML = act(old).filter((p) => validSrc(p.source)).map((p) => partRow({ ...p, chatUrl: chatUrls[old.id + '|' + p.name] || '' })).join('');
@@ -1106,11 +1148,14 @@ function renderQuick() {
       <label>你的问题</label>
       <textarea id="qq" rows="4" placeholder="例如：在日本个人事业主第一年需要交消费税吗？">${esc((last && last.draft) || '')}</textarea>
       <label style="margin-top:14px">问哪几个 AI <span class="muted">（要先在这个浏览器里登录；在「网站设置」里勾过的排在前面）</span></label>
-      <div class="chips" id="qsites">${order.map((k) => `<label class="chip"><input type="checkbox" value="${k}" ${picked.has(k) ? 'checked' : ''}> ${esc(sites[k].name)}</label>`).join('')}</div>
+      <div class="chips" id="qsites">${order.map((k) => `<label class="chip"><input type="checkbox" value="${k}" ${picked.has(k) ? 'checked' : ''}> <span data-dot="${k}">${dot(k)}</span> ${esc(sites[k].name)}</label>`).join('')}</div>
       <div class="row" style="margin-top:14px"><div><label>由谁来对比各家的回答</label><select id="qcmp"><option value="none" ${cmp === 'none' ? 'selected' : ''}>不对比，我自己看</option>${sourceOptions(cmp === 'none' ? '' : cmp)}</select></div>
         <div><label style="margin:0 0 8px;color:var(--text)"><input type="checkbox" id="qprofile" style="width:auto" ${last && last.useProfile ? 'checked' : ''}> 带上我的背景档案</label></div></div>
     </div>
-    <button class="primary" id="qstart" style="padding:10px 24px">⚡ 同时问</button>`;
+    <div class="row" style="align-items:center;justify-content:flex-start"><button class="primary fit" id="qstart" style="padding:10px 24px">⚡ 同时问</button>
+      <button class="fit" id="qchk" title="依次打开勾选的 AI 网页，看能不能找到聊天输入框。不会发任何消息。">🔍 先检查勾选的 AI 是否就绪</button><div class="muted" id="qchkOut">🟢 就绪　🔴 没找到输入框　⚪ 还没检查</div></div>`;
+  $('#qchk').onclick = () => runCheck([...document.querySelectorAll('#qsites input:checked')].map((x) => x.value), $('#qchkOut'),
+    () => document.querySelectorAll('[data-dot]').forEach((el) => (el.textContent = dot(el.dataset.dot))));
   $('#qq').addEventListener('input', () => LS.set('lastQuick', { ...(LS.get('lastQuick', {}) || {}), draft: $('#qq').value }));
   $('#qstart').onclick = () => {
     if (running) return alert('已有一个讨论正在进行，请先等它结束或停止。');

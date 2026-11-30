@@ -455,6 +455,84 @@ async function askWeb(siteKey, key, text, onProgress, fresh, onStatus = () => {
     port.postMessage({ type: "ask", text, cfg: site });
   });
 }
+var siteStatus = LS.get("siteStatus", {});
+function dot(k) {
+  const st = siteStatus[k];
+  return !st || Date.now() - st.at > 12 * 36e5 ? "\u26AA" : st.ok ? "\u{1F7E2}" : "\u{1F534}";
+}
+async function checkSite(k) {
+  const site = getSite(k);
+  const key = "check|" + k;
+  let ok = false;
+  try {
+    const st = await ensureTab(key, site, true);
+    try {
+      await chrome.tabs.update(st.tabId, { active: true });
+    } catch (e) {
+    }
+    await chrome.scripting.executeScript({ target: { tabId: st.tabId }, files: ["content.js"] });
+    ok = await new Promise((res) => {
+      const port = chrome.tabs.connect(st.tabId, { name: "ai-roundtable" });
+      let n = 0;
+      const done = (v) => {
+        clearTimeout(timer);
+        try {
+          port.disconnect();
+        } catch (e) {
+        }
+        res(v);
+      };
+      const timer = setTimeout(() => done(false), 12e3);
+      port.onMessage.addListener((m) => {
+        if (m.type !== "pong") return;
+        if (m.hasInput) done(true);
+        else if (++n < 6) setTimeout(() => {
+          try {
+            port.postMessage({ type: "ping", cfg: site });
+          } catch (e) {
+            done(false);
+          }
+        }, 1200);
+        else done(false);
+      });
+      port.onDisconnect.addListener(() => done(false));
+      port.postMessage({ type: "ping", cfg: site });
+    });
+  } catch (e) {
+    ok = false;
+  }
+  siteStatus[k] = { ok, at: Date.now() };
+  LS.set("siteStatus", siteStatus);
+  if (ok && webTabs[key]) {
+    chrome.tabs.remove(webTabs[key].tabId).catch(() => {
+    });
+    delete webTabs[key];
+  }
+  return ok;
+}
+var checking = false;
+async function runCheck(keys, out, after) {
+  if (running) return alert("\u6709\u8BA8\u8BBA\u6B63\u5728\u8FDB\u884C\uFF0C\u7B49\u5B83\u7ED3\u675F\u518D\u68C0\u67E5\u3002");
+  if (checking) return;
+  const sites = allSites();
+  keys = [...new Set(keys)].filter((k) => sites[k]);
+  if (!keys.length) {
+    out.textContent = "\u6CA1\u6709\u9700\u8981\u68C0\u67E5\u7684\u7F51\u7AD9\uFF08\u624B\u52A8\u590D\u5236\u7C98\u8D34\u7684\u4E0D\u7528\u68C0\u67E5\uFF09\u3002";
+    return;
+  }
+  checking = true;
+  try {
+    for (const k of keys) {
+      out.textContent = `\u6B63\u5728\u68C0\u67E5 ${sites[k].name}\u2026\uFF08\u53EA\u662F\u6253\u5F00\u7F51\u9875\u770B\u4E00\u773C\uFF0C\u4E0D\u4F1A\u53D1\u6D88\u606F\uFF09`;
+      await checkSite(k);
+      if (after) after();
+    }
+    const bad = keys.filter((k) => !siteStatus[k].ok);
+    out.innerHTML = keys.map((k) => `${dot(k)} ${esc(sites[k].name)}`).join("\u3000") + (bad.length ? `<div class="warn">\u{1F534} \u7684\u6CA1\u627E\u5230\u804A\u5929\u8F93\u5165\u6846\uFF0C\u591A\u534A\u662F\u8FD8\u6CA1\u767B\u5F55\u3002\u5B83\u7684\u7F51\u9875\u5DF2\u7ECF\u5728\u53F3\u8FB9\u7A97\u53E3\u6253\u5F00\uFF0C\u767B\u5F55\u597D\u4EE5\u540E\u518D\u70B9\u4E00\u6B21\u68C0\u67E5\u3002</div>` : "<div>\u90FD\u5C31\u7EEA\u4E86\uFF0C\u53EF\u4EE5\u5F00\u59CB\u3002</div>");
+  } finally {
+    checking = false;
+  }
+}
 const manualWaiters = {};
 function askManual(s, idx, prompt, fullPrompt, note) {
   const msg = s.messages[idx];
@@ -874,7 +952,8 @@ function renderNewDebate() {
       <div class="row"><div><label style="margin:0;color:var(--text)">\u{1F50E} \u4E8B\u5B9E\u6838\u67E5\uFF1A\u88C1\u5224\u603B\u7ED3\u524D\uFF0C\u8BA9\u4E00\u4E2A\u80FD\u8054\u7F51\u3001\u5E26\u6765\u6E90\u7684 AI \u6838\u67E5\u8BA8\u8BBA\u91CC\u7684\u4E8B\u5B9E\u548C\u89C4\u5B9A\uFF0C\u5E76\u9644\u94FE\u63A5</label></div>
         <select class="fit" id="fact" style="width:220px"><option value="none">\u4E0D\u6838\u67E5</option>${sourceOptions((last == null ? void 0 : last.factSource) && last.factSource !== "none" ? last.factSource : "")}</select></div>
     </div></details>
-    <button class="primary" id="start" style="padding:10px 24px">\u5F00\u59CB\u8BA8\u8BBA</button></div>`;
+    <div class="row" style="align-items:center;justify-content:flex-start"><button class="primary fit" id="start" style="padding:10px 24px">\u5F00\u59CB\u8BA8\u8BBA</button>
+      <button class="fit" id="chk" title="\u4F9D\u6B21\u6253\u5F00\u8FD9\u6B21\u8981\u7528\u7684 AI \u7F51\u9875\uFF0C\u770B\u80FD\u4E0D\u80FD\u627E\u5230\u804A\u5929\u8F93\u5165\u6846\u3002\u4E0D\u4F1A\u53D1\u4EFB\u4F55\u6D88\u606F\u3002">\u{1F50D} \u5148\u68C0\u67E5\u8FD9\u51E0\u4F4D\u662F\u5426\u5C31\u7EEA</button><div class="muted" id="chkOut"></div></div></div>`;
   const box = $("#parts");
   const lineup = () => {
     const names = [...box.children].map((r) => r.querySelector("[data-p=name]").value.trim()).filter(Boolean);
@@ -892,6 +971,7 @@ function renderNewDebate() {
     modeUi();
   };
   modeUi();
+  $("#chk").onclick = () => runCheck([...[...box.children].map((r) => r.querySelector("[data-p=source]").value), $("#judge").value, $("#fact").value].filter((k) => k !== "none" && k !== "manual"), $("#chkOut"));
   $("#contFrom").onchange = () => {
     const old = sessions.find((x) => x.id === $("#contFrom").value);
     if (!old) return;
@@ -1534,11 +1614,17 @@ function renderQuick() {
       <label>\u4F60\u7684\u95EE\u9898</label>
       <textarea id="qq" rows="4" placeholder="\u4F8B\u5982\uFF1A\u5728\u65E5\u672C\u4E2A\u4EBA\u4E8B\u4E1A\u4E3B\u7B2C\u4E00\u5E74\u9700\u8981\u4EA4\u6D88\u8D39\u7A0E\u5417\uFF1F">${esc(last && last.draft || "")}</textarea>
       <label style="margin-top:14px">\u95EE\u54EA\u51E0\u4E2A AI <span class="muted">\uFF08\u8981\u5148\u5728\u8FD9\u4E2A\u6D4F\u89C8\u5668\u91CC\u767B\u5F55\uFF1B\u5728\u300C\u7F51\u7AD9\u8BBE\u7F6E\u300D\u91CC\u52FE\u8FC7\u7684\u6392\u5728\u524D\u9762\uFF09</span></label>
-      <div class="chips" id="qsites">${order.map((k) => `<label class="chip"><input type="checkbox" value="${k}" ${picked.has(k) ? "checked" : ""}> ${esc(sites[k].name)}</label>`).join("")}</div>
+      <div class="chips" id="qsites">${order.map((k) => `<label class="chip"><input type="checkbox" value="${k}" ${picked.has(k) ? "checked" : ""}> <span data-dot="${k}">${dot(k)}</span> ${esc(sites[k].name)}</label>`).join("")}</div>
       <div class="row" style="margin-top:14px"><div><label>\u7531\u8C01\u6765\u5BF9\u6BD4\u5404\u5BB6\u7684\u56DE\u7B54</label><select id="qcmp"><option value="none" ${cmp === "none" ? "selected" : ""}>\u4E0D\u5BF9\u6BD4\uFF0C\u6211\u81EA\u5DF1\u770B</option>${sourceOptions(cmp === "none" ? "" : cmp)}</select></div>
         <div><label style="margin:0 0 8px;color:var(--text)"><input type="checkbox" id="qprofile" style="width:auto" ${last && last.useProfile ? "checked" : ""}> \u5E26\u4E0A\u6211\u7684\u80CC\u666F\u6863\u6848</label></div></div>
     </div>
-    <button class="primary" id="qstart" style="padding:10px 24px">\u26A1 \u540C\u65F6\u95EE</button>`;
+    <div class="row" style="align-items:center;justify-content:flex-start"><button class="primary fit" id="qstart" style="padding:10px 24px">\u26A1 \u540C\u65F6\u95EE</button>
+      <button class="fit" id="qchk" title="\u4F9D\u6B21\u6253\u5F00\u52FE\u9009\u7684 AI \u7F51\u9875\uFF0C\u770B\u80FD\u4E0D\u80FD\u627E\u5230\u804A\u5929\u8F93\u5165\u6846\u3002\u4E0D\u4F1A\u53D1\u4EFB\u4F55\u6D88\u606F\u3002">\u{1F50D} \u5148\u68C0\u67E5\u52FE\u9009\u7684 AI \u662F\u5426\u5C31\u7EEA</button><div class="muted" id="qchkOut">\u{1F7E2} \u5C31\u7EEA\u3000\u{1F534} \u6CA1\u627E\u5230\u8F93\u5165\u6846\u3000\u26AA \u8FD8\u6CA1\u68C0\u67E5</div></div>`;
+  $("#qchk").onclick = () => runCheck(
+    [...document.querySelectorAll("#qsites input:checked")].map((x) => x.value),
+    $("#qchkOut"),
+    () => document.querySelectorAll("[data-dot]").forEach((el) => el.textContent = dot(el.dataset.dot))
+  );
   $("#qq").addEventListener("input", () => LS.set("lastQuick", { ...LS.get("lastQuick", {}) || {}, draft: $("#qq").value }));
   $("#qstart").onclick = () => {
     if (running) return alert("\u5DF2\u6709\u4E00\u4E2A\u8BA8\u8BBA\u6B63\u5728\u8FDB\u884C\uFF0C\u8BF7\u5148\u7B49\u5B83\u7ED3\u675F\u6216\u505C\u6B62\u3002");
