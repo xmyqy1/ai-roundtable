@@ -1042,13 +1042,17 @@ function renderNewDebate() {
   }
   const judge = (last == null ? void 0 : last.judgeSource) && (last.judgeSource === "none" || validSrc(last.judgeSource)) ? last.judgeSource : "claude";
   const roleOpts = (sel) => ROLES.map((r) => `<option ${r.name === sel ? "selected" : ""}>${r.name}</option>`).join("") + `<option ${ROLES.some((r) => r.name === sel) ? "" : "selected"}>\u81EA\u5B9A\u4E49</option>`;
-  const partRow = (p) => `<div class="part">
+  const partRow = (p) => {
+    var _a;
+    return `<div class="part">
       <div><select data-p="source">${sourceOptions(p.source)}</select>
-      <input data-p="chatUrl" value="${esc(p.chatUrl || "")}" style="margin-top:6px;font-size:12px" placeholder="\uFF08\u53EF\u9009\uFF09\u63A5\u7740\u5DF2\u6709\u7684\u5BF9\u8BDD\uFF1A\u7C98\u8D34\u90A3\u4E2A\u5BF9\u8BDD\u7684\u7F51\u5740" title="\u5728 AI \u7F51\u7AD9\u6253\u5F00\u4F60\u4EE5\u524D\u548C\u5B83\u804A\u8FC7\u7684\u90A3\u4E2A\u5BF9\u8BDD\uFF0C\u590D\u5236\u6D4F\u89C8\u5668\u5730\u5740\u680F\u91CC\u7684\u7F51\u5740\uFF0C\u7C98\u8D34\u5230\u8FD9\u91CC\u3002\u8FD9\u4F4D AI \u5C31\u5728\u90A3\u4E2A\u5BF9\u8BDD\u6846\u91CC\u7EE7\u7EED\uFF0C\u8BB0\u5F97\u4EE5\u524D\u804A\u8FC7\u7684\u5185\u5BB9\u3002"></div>
+      <input data-p="chatUrl" value="${esc(p.chatUrl || "")}" style="margin-top:6px;font-size:12px" placeholder="\uFF08\u53EF\u9009\uFF09\u63A5\u7740\u5DF2\u6709\u7684\u5BF9\u8BDD\uFF1A\u7C98\u8D34\u90A3\u4E2A\u5BF9\u8BDD\u7684\u7F51\u5740" title="\u5728 AI \u7F51\u7AD9\u6253\u5F00\u4F60\u4EE5\u524D\u548C\u5B83\u804A\u8FC7\u7684\u90A3\u4E2A\u5BF9\u8BDD\uFF0C\u590D\u5236\u6D4F\u89C8\u5668\u5730\u5740\u680F\u91CC\u7684\u7F51\u5740\uFF0C\u7C98\u8D34\u5230\u8FD9\u91CC\u3002\u8FD9\u4F4D AI \u5C31\u5728\u90A3\u4E2A\u5BF9\u8BDD\u6846\u91CC\u7EE7\u7EED\uFF0C\u8BB0\u5F97\u4EE5\u524D\u804A\u8FC7\u7684\u5185\u5BB9\u3002">
+      <label class="muted" style="margin:4px 0 0;font-size:12px" title="\u9002\u5408\u5BF9\u81EA\u52A8\u64CD\u4F5C\u6BD4\u8F83\u654F\u611F\u7684\u7F51\u7AD9\uFF08\u6BD4\u5982\u8C46\u5305\uFF09\u3002\u7B2C\u4E00\u8F6E\u7167\u5E38\u53D1\u8A00\uFF1B\u4E4B\u540E\u8F6E\u5230\u5B83\u65F6\uFF0C\u4F1A\u5148\u5F39\u51FA\u6765\u95EE\u4F60\u8981\u4E0D\u8981\u8BA9\u5B83\u518D\u53D1\u8A00\u3002"><input type="checkbox" data-p="askFirst" style="width:auto" ${((_a = p.askFirst) != null ? _a : /^(dola|doubao)$/.test(p.source)) ? "checked" : ""}> \u6BCF\u573A\u53EA\u81EA\u52A8\u53D1\u8A00\u4E00\u8F6E\uFF0C\u518D\u53D1\u8A00\u524D\u5148\u95EE\u6211</label></div>
       <input data-p="name" value="${esc(p.name)}" placeholder="\u53D1\u8A00\u4EBA\u540D\u5B57">
       <div><select data-p="roleName">${roleOpts(p.roleName)}</select>
       <textarea data-p="rolePrompt" placeholder="\u89D2\u8272\u8BF4\u660E" style="margin-top:6px">${esc(p.rolePrompt)}</textarea></div>
       <button class="small danger" data-rm>\u2715</button></div>`;
+  };
   $("#view").innerHTML = `
     <div id="nd" class="${LS.get("simpleMode", true) ? "simple" : ""}">
     <div class="row" style="align-items:center"><h2>\u65B0\u7684\u5706\u684C\u8BA8\u8BBA</h2><button class="fit small" id="modeTgl"></button></div>
@@ -1161,7 +1165,7 @@ function renderNewDebate() {
       if (!name) return;
       const ps = [...box.children].map((row) => {
         const g = (f) => row.querySelector(`[data-p=${f}]`).value.trim();
-        return { source: g("source"), name: g("name"), roleName: g("roleName"), rolePrompt: g("rolePrompt"), chatUrl: g("chatUrl") };
+        return { source: g("source"), name: g("name"), roleName: g("roleName"), rolePrompt: g("rolePrompt"), chatUrl: g("chatUrl"), askFirst: row.querySelector("[data-p=askFirst]").checked };
       });
       lineups = lineups.filter((x) => x.name !== name).concat({ id: uid(), name: name.slice(0, 30), participants: ps, rounds: $("#rounds").value, judge: $("#judge").value, fact: $("#fact").value, kind: $("#kind").value });
       LS.set("lineups", lineups);
@@ -1454,7 +1458,7 @@ ${t}`;
     if ($("#kind").value === "edit" && !$("#draft").value.trim()) return alert("\u5148\u628A\u8981\u4FEE\u6539\u7684\u539F\u7A3F\u8D34\u8FDB\u6765\u3002");
     const participants = [...box.children].map((row, i) => {
       const g = (f) => row.querySelector(`[data-p=${f}]`).value.trim();
-      return { source: g("source"), name: g("name") || `AI ${i + 1}`, roleName: g("roleName"), rolePrompt: g("rolePrompt"), color: COLORS[i % COLORS.length], chatUrl: g("chatUrl") };
+      return { source: g("source"), name: g("name") || `AI ${i + 1}`, roleName: g("roleName"), rolePrompt: g("rolePrompt"), color: COLORS[i % COLORS.length], chatUrl: g("chatUrl"), askFirst: row.querySelector("[data-p=askFirst]").checked };
     });
     for (const p of participants) {
       if (!p.chatUrl) {
@@ -1935,6 +1939,21 @@ function extractDirect(s, p, text) {
 }
 async function speak(s, p, round, isLast, snapshot, instrOverride, o) {
   var _a;
+  if (p.askFirst && s.messages.some((m) => m.kind === "ai" && m.name === p.name && !m.learn && !m.error && m.content)) {
+    try {
+      const t = await chrome.tabs.getCurrent();
+      if (t) await chrome.windows.update(t.windowId, { focused: true });
+    } catch (e) {
+    }
+    if (running) running.cur = { who: `\u4F60\u51B3\u5B9A\u8981\u4E0D\u8981\u8BA9 ${p.name} \u518D\u53D1\u8A00`, manual: true, t0: Date.now(), last: Date.now() };
+    const yes = confirm(`${p.name} \u8FD9\u573A\u5DF2\u7ECF\u53D1\u8A00\u8FC7\u4E00\u8F6E\u4E86\u3002
+\u73B0\u5728\u8F6E\u5230\u5B83\uFF08\u7B2C ${round} \u8F6E${o && o.label ? "\uFF0C" + o.label : ""}\uFF09\uFF0C\u8981\u8BA9\u5B83\u518D\u53D1\u8A00\u5417\uFF1F
+
+\u300COK\u300D= \u8BA9\u5B83\u53D1\u8A00
+\u300C\u30AD\u30E3\u30F3\u30BB\u30EB / \u53D6\u6D88\u300D= \u8FD9\u6B21\u8DF3\u8FC7\u5B83`);
+    if (running) running.cur = null;
+    if (!yes) return false;
+  }
   const idx = pushMsg(s, { kind: "ai", name: p.name, roleName: o && o.label || p.roleName, modelLabel: sourceLabel(p.source), color: p.color, content: "", round, vis: snapshot ? snapshot.length : null });
   s.messages[idx].instr = instrOverride || turnInstr(round, isLast, !!snapshot, s);
   const visibleMsgs = snapshot ? snapshot.concat(s.messages.slice(snapshot.length, idx).filter((m) => m.kind === "user")) : s.messages.slice(0, idx);
@@ -1971,8 +1990,8 @@ ${deltaText || "\uFF08\u6CA1\u6709\u65B0\u5185\u5BB9\uFF09"}
   const depth = o && o.depth || 0;
   const dq = !snapshot && !(o && o.noAsk) && !s.messages[idx].error && depth < 2 ? extractDirect(s, p, s.messages[idx].content) : null;
   if (dq && running && !running.stop) {
-    await speak(s, dq.to, round, false, null, `\u3010${p.name} \u76F4\u63A5\u95EE\u4F60\u3011${dq.q}
-\u8BF7\u76F4\u63A5\u56DE\u7B54 ${p.name}\uFF1A\u8BF4\u660E\u4F60\u90A3\u4E2A\u610F\u89C1\u6216\u5185\u5BB9\u7684\u539F\u56E0\u548C\u4F9D\u636E\uFF1B\u5BF9\u65B9\u8D28\u7591\u5F97\u6709\u9053\u7406\u7684\u5730\u65B9\u5C31\u627F\u8BA4\uFF0C\u5E76\u8BF4\u4F60\u6253\u7B97\u600E\u4E48\u6539\u3002\u53EA\u56DE\u7B54\u8FD9\u4E2A\u95EE\u9898\uFF0C\u8FD9\u6B21\u4E0D\u8981\u518D\u5411\u522B\u4EBA\u63D0\u95EE\u3002`, { label: `\u56DE\u7B54 ${p.name} \u7684\u63D0\u95EE`, noAsk: true });
+    if (await speak(s, dq.to, round, false, null, `\u3010${p.name} \u76F4\u63A5\u95EE\u4F60\u3011${dq.q}
+\u8BF7\u76F4\u63A5\u56DE\u7B54 ${p.name}\uFF1A\u8BF4\u660E\u4F60\u90A3\u4E2A\u610F\u89C1\u6216\u5185\u5BB9\u7684\u539F\u56E0\u548C\u4F9D\u636E\uFF1B\u5BF9\u65B9\u8D28\u7591\u5F97\u6709\u9053\u7406\u7684\u5730\u65B9\u5C31\u627F\u8BA4\uFF0C\u5E76\u8BF4\u4F60\u6253\u7B97\u600E\u4E48\u6539\u3002\u53EA\u56DE\u7B54\u8FD9\u4E2A\u95EE\u9898\uFF0C\u8FD9\u6B21\u4E0D\u8981\u518D\u5411\u522B\u4EBA\u63D0\u95EE\u3002`, { label: `\u56DE\u7B54 ${p.name} \u7684\u63D0\u95EE`, noAsk: true }) === false) return;
     if (running && !running.stop) await speak(s, p, round, false, null, `${dq.to.name} \u5DF2\u7ECF\u56DE\u7B54\u4E86\u4F60\u7684\u63D0\u95EE\uFF08\u89C1\u4E0A\u9762\u7684\u65B0\u5185\u5BB9\uFF09\u3002\u8BF7\u4F60\u5224\u65AD\uFF1A\u91C7\u7EB3\u3001\u90E8\u5206\u91C7\u7EB3\uFF0C\u8FD8\u662F\u5426\u5B9A\u4ED6\u7684\u8BF4\u6CD5\uFF0C\u5E76\u8BF4\u660E\u539F\u56E0\uFF1B\u518D\u8BF4\u660E\u8FD9\u4F1A\u4E0D\u4F1A\u6539\u53D8\u4F60\u81EA\u5DF1\u7684\u7ACB\u573A\u6216\u65B9\u6848\u3002${depth < 1 ? "\u5982\u679C\u8FD8\u6709\u4E00\u4E2A\u5173\u952E\u7591\u95EE\uFF0C\u53EF\u4EE5\u518D\u95EE\u4E00\u6B21\u3002" : "\u8FD9\u6B21\u4E0D\u8981\u518D\u63D0\u95EE\u3002"}`, { label: "\u542C\u5B8C\u56DE\u7B54\u540E\u7684\u5224\u65AD", depth: depth + 1, noAsk: depth >= 1 });
   }
 }

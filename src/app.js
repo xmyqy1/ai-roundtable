@@ -688,7 +688,8 @@ function renderNewDebate() {
   const roleOpts = (sel) => ROLES.map((r) => `<option ${r.name === sel ? 'selected' : ''}>${r.name}</option>`).join('') + `<option ${ROLES.some((r) => r.name === sel) ? '' : 'selected'}>自定义</option>`;
   const partRow = (p) => `<div class="part">
       <div><select data-p="source">${sourceOptions(p.source)}</select>
-      <input data-p="chatUrl" value="${esc(p.chatUrl || '')}" style="margin-top:6px;font-size:12px" placeholder="（可选）接着已有的对话：粘贴那个对话的网址" title="在 AI 网站打开你以前和它聊过的那个对话，复制浏览器地址栏里的网址，粘贴到这里。这位 AI 就在那个对话框里继续，记得以前聊过的内容。"></div>
+      <input data-p="chatUrl" value="${esc(p.chatUrl || '')}" style="margin-top:6px;font-size:12px" placeholder="（可选）接着已有的对话：粘贴那个对话的网址" title="在 AI 网站打开你以前和它聊过的那个对话，复制浏览器地址栏里的网址，粘贴到这里。这位 AI 就在那个对话框里继续，记得以前聊过的内容。">
+      <label class="muted" style="margin:4px 0 0;font-size:12px" title="适合对自动操作比较敏感的网站（比如豆包）。第一轮照常发言；之后轮到它时，会先弹出来问你要不要让它再发言。"><input type="checkbox" data-p="askFirst" style="width:auto" ${(p.askFirst ?? /^(dola|doubao)$/.test(p.source)) ? 'checked' : ''}> 每场只自动发言一轮，再发言前先问我</label></div>
       <input data-p="name" value="${esc(p.name)}" placeholder="发言人名字">
       <div><select data-p="roleName">${roleOpts(p.roleName)}</select>
       <textarea data-p="rolePrompt" placeholder="角色说明" style="margin-top:6px">${esc(p.rolePrompt)}</textarea></div>
@@ -786,7 +787,7 @@ function renderNewDebate() {
     const v = $('#lu').value;
     if (v === '__save') {
       const name = (prompt('给这个阵容起个名字（比如：Seedance 四人组）') || '').trim(); luUi(); if (!name) return;
-      const ps = [...box.children].map((row) => { const g = (f) => row.querySelector(`[data-p=${f}]`).value.trim(); return { source: g('source'), name: g('name'), roleName: g('roleName'), rolePrompt: g('rolePrompt'), chatUrl: g('chatUrl') }; });
+      const ps = [...box.children].map((row) => { const g = (f) => row.querySelector(`[data-p=${f}]`).value.trim(); return { source: g('source'), name: g('name'), roleName: g('roleName'), rolePrompt: g('rolePrompt'), chatUrl: g('chatUrl'), askFirst: row.querySelector('[data-p=askFirst]').checked }; });
       lineups = lineups.filter((x) => x.name !== name).concat({ id: uid(), name: name.slice(0, 30), participants: ps, rounds: $('#rounds').value, judge: $('#judge').value, fact: $('#fact').value, kind: $('#kind').value });
       LS.set('lineups', lineups); luUi(); return;
     }
@@ -959,7 +960,7 @@ function renderNewDebate() {
     if ($('#kind').value === 'edit' && !$('#draft').value.trim()) return alert('先把要修改的原稿贴进来。');
     const participants = [...box.children].map((row, i) => {
       const g = (f) => row.querySelector(`[data-p=${f}]`).value.trim();
-      return { source: g('source'), name: g('name') || `AI ${i + 1}`, roleName: g('roleName'), rolePrompt: g('rolePrompt'), color: COLORS[i % COLORS.length], chatUrl: g('chatUrl') };
+      return { source: g('source'), name: g('name') || `AI ${i + 1}`, roleName: g('roleName'), rolePrompt: g('rolePrompt'), color: COLORS[i % COLORS.length], chatUrl: g('chatUrl'), askFirst: row.querySelector('[data-p=askFirst]').checked };
     });
     for (const p of participants) {
       if (!p.chatUrl) { delete p.chatUrl; continue; }
@@ -1283,6 +1284,14 @@ function extractDirect(s, p, text) {
   return null;
 }
 async function speak(s, p, round, isLast, snapshot, instrOverride, o) {
+  // 设了「再发言前先问我」的参与者：这场已经发言过，就先问提问者
+  if (p.askFirst && s.messages.some((m) => m.kind === 'ai' && m.name === p.name && !m.learn && !m.error && m.content)) {
+    try { const t = await chrome.tabs.getCurrent(); if (t) await chrome.windows.update(t.windowId, { focused: true }); } catch {}
+    if (running) running.cur = { who: `你决定要不要让 ${p.name} 再发言`, manual: true, t0: Date.now(), last: Date.now() };
+    const yes = confirm(`${p.name} 这场已经发言过一轮了。\n现在轮到它（第 ${round} 轮${o && o.label ? '，' + o.label : ''}），要让它再发言吗？\n\n「OK」= 让它发言\n「キャンセル / 取消」= 这次跳过它`);
+    if (running) running.cur = null;
+    if (!yes) return false;
+  }
   const idx = pushMsg(s, { kind: 'ai', name: p.name, roleName: (o && o.label) || p.roleName, modelLabel: sourceLabel(p.source), color: p.color, content: '', round, vis: snapshot ? snapshot.length : null });
   s.messages[idx].instr = instrOverride || turnInstr(round, isLast, !!snapshot, s);
   // 独立作答的第一轮也要带上提问者中途补充的说明
@@ -1307,7 +1316,7 @@ async function speak(s, p, round, isLast, snapshot, instrOverride, o) {
   const depth = (o && o.depth) || 0;
   const dq = !snapshot && !(o && o.noAsk) && !s.messages[idx].error && depth < 2 ? extractDirect(s, p, s.messages[idx].content) : null;
   if (dq && running && !running.stop) {
-    await speak(s, dq.to, round, false, null, `【${p.name} 直接问你】${dq.q}\n请直接回答 ${p.name}：说明你那个意见或内容的原因和依据；对方质疑得有道理的地方就承认，并说你打算怎么改。只回答这个问题，这次不要再向别人提问。`, { label: `回答 ${p.name} 的提问`, noAsk: true });
+    if (await speak(s, dq.to, round, false, null, `【${p.name} 直接问你】${dq.q}\n请直接回答 ${p.name}：说明你那个意见或内容的原因和依据；对方质疑得有道理的地方就承认，并说你打算怎么改。只回答这个问题，这次不要再向别人提问。`, { label: `回答 ${p.name} 的提问`, noAsk: true }) === false) return;
     if (running && !running.stop) await speak(s, p, round, false, null, `${dq.to.name} 已经回答了你的提问（见上面的新内容）。请你判断：采纳、部分采纳，还是否定他的说法，并说明原因；再说明这会不会改变你自己的立场或方案。${depth < 1 ? '如果还有一个关键疑问，可以再问一次。' : '这次不要再提问。'}`, { label: '听完回答后的判断', depth: depth + 1, noAsk: depth >= 1 });
   }
 }
