@@ -1064,7 +1064,7 @@ function renderNewDebate() {
         <div class="muted" style="margin-top:8px">\u5E38\u7528\u8D44\u6599\uFF08\u52FE\u4E0A\u5C31\u5E26\uFF0C\u9F20\u6807\u505C\u5728\u4E0A\u9762\u80FD\u770B\u5230\u5F00\u5934\uFF09\uFF1A</div>${libHtml()}
         <textarea id="mat" rows="6" style="margin-top:8px" placeholder="\u8FD9\u6B21\u4E13\u7528\u7684\u8D44\u6599\uFF1A\u628A\u6587\u5B57\u7C98\u8D34\u5230\u8FD9\u91CC\uFF0C\u6216\u8005\u70B9\u4E0B\u9762\u9009\u4E00\u4E2A\u6587\u672C\u6587\u4EF6\u3002"></textarea>
         <div class="row" style="margin-top:6px;align-items:center"><input id="libName" placeholder="\u60F3\u4EE5\u540E\u8FD8\u7528\uFF1F\u8D77\u4E2A\u540D\u5B57" style="max-width:240px"><button class="small fit" id="libSave">\u{1F4BE} \u628A\u4E0A\u9762\u7684\u6587\u5B57\u5B58\u4E3A\u5E38\u7528\u8D44\u6599</button></div>
-        <div class="row" style="margin-top:6px"><div class="fit"><input type="file" id="matFile" multiple accept=".txt,.md,.csv,.json,.html,.htm,.log,.pdf,.docx,.pptx,.xlsx,text/*,image/*" style="width:auto;border:none;padding:0"></div><div class="muted" id="matInfo"></div></div>
+        <div class="row" style="margin-top:6px"><div class="fit"><input type="file" id="matFile" multiple style="width:auto;border:none;padding:0"></div><div class="muted" id="matInfo"></div></div>
         <div class="muted">\u80FD\u8BFB\uFF1A\u6587\u672C\u3001PDF\u3001Word\uFF08docx\uFF09\u3001PowerPoint\uFF08pptx\uFF09\u3001Excel\uFF08xlsx\uFF09\uFF0C\u6587\u5B57\u4F1A\u653E\u8FDB\u4E0A\u9762\u7684\u6846\u3002\u56FE\u7247\u4F1A\u8DDF\u7740\u7B2C\u4E00\u6761\u6D88\u606F\u8D34\u7ED9\u6BCF\u4E2A AI\uFF08\u8BD5\u9A8C\u529F\u80FD\uFF0C\u6700\u591A 4 \u5F20\uFF1B\u6709\u7684\u7F51\u7AD9\u53EF\u80FD\u8D34\u4E0D\u4E0A\uFF09\u3002</div>
         <div class="thumbs" id="thumbs"></div>
       </details>
@@ -1603,7 +1603,14 @@ ${t}`);
 }
 async function readFileText(f) {
   var _a;
-  const ext = ((_a = (f.name.match(/\.([a-z0-9]+)$/i) || [])[1]) == null ? void 0 : _a.toLowerCase()) || "";
+  let ext = ((_a = (f.name.match(/\.([a-z0-9]+)$/i) || [])[1]) == null ? void 0 : _a.toLowerCase()) || "";
+  const head = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+  if (head[0] === 37 && head[1] === 80 && head[2] === 68 && head[3] === 70) ext = "pdf";
+  else if (head[0] === 80 && head[1] === 75 && !/^(docx|pptx|xlsx)$/.test(ext)) {
+    const names = Object.keys(await unzip(await f.arrayBuffer()));
+    ext = names.includes("word/document.xml") ? "docx" : names.some((n) => n.startsWith("ppt/slides/")) ? "pptx" : names.some((n) => n.startsWith("xl/worksheets/")) ? "xlsx" : ext;
+    if (!/^(docx|pptx|xlsx)$/.test(ext)) throw new Error("\u8FD9\u662F\u4E00\u4E2A\u538B\u7F29\u5305\uFF0C\u4E0D\u662F Word\u3001PowerPoint \u6216 Excel \u6587\u4EF6");
+  }
   if (ext === "pdf") return readPdf(await f.arrayBuffer());
   if (ext === "docx" || ext === "pptx" || ext === "xlsx") return readOffice(await f.arrayBuffer(), ext);
   let t = await f.text();

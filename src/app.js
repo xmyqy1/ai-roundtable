@@ -714,7 +714,7 @@ function renderNewDebate() {
         <div class="muted" style="margin-top:8px">常用资料（勾上就带，鼠标停在上面能看到开头）：</div>${libHtml()}
         <textarea id="mat" rows="6" style="margin-top:8px" placeholder="这次专用的资料：把文字粘贴到这里，或者点下面选一个文本文件。"></textarea>
         <div class="row" style="margin-top:6px;align-items:center"><input id="libName" placeholder="想以后还用？起个名字" style="max-width:240px"><button class="small fit" id="libSave">💾 把上面的文字存为常用资料</button></div>
-        <div class="row" style="margin-top:6px"><div class="fit"><input type="file" id="matFile" multiple accept=".txt,.md,.csv,.json,.html,.htm,.log,.pdf,.docx,.pptx,.xlsx,text/*,image/*" style="width:auto;border:none;padding:0"></div><div class="muted" id="matInfo"></div></div>
+        <div class="row" style="margin-top:6px"><div class="fit"><input type="file" id="matFile" multiple style="width:auto;border:none;padding:0"></div><div class="muted" id="matInfo"></div></div>
         <div class="muted">能读：文本、PDF、Word（docx）、PowerPoint（pptx）、Excel（xlsx），文字会放进上面的框。图片会跟着第一条消息贴给每个 AI（试验功能，最多 4 张；有的网站可能贴不上）。</div>
         <div class="thumbs" id="thumbs"></div>
       </details>
@@ -1062,7 +1062,15 @@ async function readOffice(buf, ext) {
   return out.join('\n\n');
 }
 async function readFileText(f) {
-  const ext = (f.name.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase() || '';
+  let ext = (f.name.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase() || '';
+  // 文件名没有扩展名或写错时，按文件开头的内容来认
+  const head = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+  if (head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46) ext = 'pdf';
+  else if (head[0] === 0x50 && head[1] === 0x4b && !/^(docx|pptx|xlsx)$/.test(ext)) {
+    const names = Object.keys(await unzip(await f.arrayBuffer()));
+    ext = names.includes('word/document.xml') ? 'docx' : names.some((n) => n.startsWith('ppt/slides/')) ? 'pptx' : names.some((n) => n.startsWith('xl/worksheets/')) ? 'xlsx' : ext;
+    if (!/^(docx|pptx|xlsx)$/.test(ext)) throw new Error('这是一个压缩包，不是 Word、PowerPoint 或 Excel 文件');
+  }
   if (ext === 'pdf') return readPdf(await f.arrayBuffer());
   if (ext === 'docx' || ext === 'pptx' || ext === 'xlsx') return readOffice(await f.arrayBuffer(), ext);
   let t = await f.text();
