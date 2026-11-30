@@ -102,7 +102,7 @@
   let stopRequested = false;
 
   let status = () => {};
-  async function ask(text, cfg, onProgress, onSent) {
+  async function ask(text, cfg, onProgress, onSent, images) {
     stopRequested = false;
     status('正在找输入框…');
     const input = await waitFor(() => findInput(cfg), 30000);
@@ -115,8 +115,26 @@
     status('正在输入问题…');
     await setText(input, text);
     await sleep(400);
+    if (images && images.length) {
+      status('正在附上图片…');
+      try {
+        const dt = new DataTransfer();
+        for (const im of images) {
+          const bin = atob(im.data.split(',')[1]); const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          dt.items.add(new File([arr], String(im.name || 'image').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }));
+        }
+        input.focus();
+        const handled = !input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+        if (!handled) {
+          const fi = q('input[type="file"]').filter((f) => !f.disabled && (!f.accept || /image|\*|png|jpe?g/i.test(f.accept)))[0];
+          if (fi) { fi.files = dt.files; fi.dispatchEvent(new Event('change', { bubbles: true })); }
+        }
+        await sleep(3000);
+      } catch (e) { status('图片没有贴上，继续发文字…'); }
+    }
     status('正在点发送…');
-    const send = await waitFor(() => { const b = findSend(cfg); return b && !isDisabled(b) ? b : null; }, 5000);
+    const send = await waitFor(() => { const b = findSend(cfg); return b && !isDisabled(b) ? b : null; }, images && images.length ? 40000 : 5000);
     if (send) send.click(); else pressEnter(input);
     try { onSent && onSent(); } catch (e) {}
     status(send ? '已点击发送，等待回答出现…' : '没找到发送按钮，已按回车，等待回答出现…');
@@ -173,7 +191,7 @@
       if (m.type === 'ask') {
         status = (t) => { try { port.postMessage({ type: 'status', text: t }); } catch {} };
         try {
-          const text = await ask(m.text, m.cfg, (t) => { try { port.postMessage({ type: 'progress', text: t }); } catch {} }, () => { try { port.postMessage({ type: 'sent' }); } catch {} });
+          const text = await ask(m.text, m.cfg, (t) => { try { port.postMessage({ type: 'progress', text: t }); } catch {} }, () => { try { port.postMessage({ type: 'sent' }); } catch {} }, m.images);
           port.postMessage({ type: 'done', text });
         } catch (e) {
           try { port.postMessage({ type: 'error', error: e.message || String(e) }); } catch {}

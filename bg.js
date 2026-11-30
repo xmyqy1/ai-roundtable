@@ -36,3 +36,12 @@ chrome.runtime.onInstalled.addListener((d) => {
   setupMenus();
   if (d.reason === 'update' || d.reason === 'install') chrome.tabs.create({ url: chrome.runtime.getURL('app.html') });
 });
+
+// 定时重跑：到时间了，叫圆桌页面开始（页面没开就在后台打开它）
+if (chrome.alarms) chrome.alarms.onAlarm.addListener(async (a) => {
+  if (a.name !== 'rt-sched') return;
+  const url = chrome.runtime.getURL('app.html');
+  const [tab] = await chrome.tabs.query({ url });
+  if (tab) chrome.tabs.sendMessage(tab.id, { type: 'tick' }).catch(() => {});
+  else chrome.tabs.create({ url, active: false });
+});

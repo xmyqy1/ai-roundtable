@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AI 圆桌",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "让你已登录的多个 AI 网页互相讨论，帮你做决策。",
   "action": {
     "default_title": "打开 AI 圆桌"
@@ -12,7 +12,8 @@
   "permissions": [
     "tabs",
     "scripting",
-    "contextMenus"
+    "contextMenus",
+    "alarms"
   ],
   "host_permissions": [
     "https://raw.githubusercontent.com/*",
@@ -44,5 +45,6 @@
   ],
   "optional_host_permissions": [
     "*://*/*"
-  ]
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAstCBKY6ZaPxzjQbszYAkLpJIk6hPEXfhdJxqcVkvQyqDL4AmEOOjtEi6X3RtnLGFPU4EKfBEGyRdMSIwgEWQrk9cCwasDbmlOlNg8k5lb8wnvMTlqFw8STyHU27C0nk1c02Hj8iSuQQW8rrkJ7lHpjwH5UTVpueAtTw5m0LRy6vYVsb6zes5oPkXgXx2+yLAVyCxyXc5FKL+7wIk0Cbozp6fy5EdccGseZgbh/KFt4c0mW12GXq++WuWE7qrDskTikfvOk8n0ui+b7AnF2MFqJtcON7VH4c6f3QREodOt82NlM3TCA8qtY2wco+zCK1ijaJtSAs7ZW707b+UZPFi9QIDAQAB"
 }

@@ -100,7 +100,7 @@ ${refs.join("\n")}` : t;
   let stopRequested = false;
   let status = () => {
   };
-  async function ask(text, cfg, onProgress, onSent) {
+  async function ask(text, cfg, onProgress, onSent, images) {
     stopRequested = false;
     status("\u6B63\u5728\u627E\u8F93\u5165\u6846\u2026");
     const input = await waitFor(() => findInput(cfg), 3e4);
@@ -113,11 +113,35 @@ ${refs.join("\n")}` : t;
     status("\u6B63\u5728\u8F93\u5165\u95EE\u9898\u2026");
     await setText(input, text);
     await sleep(400);
+    if (images && images.length) {
+      status("\u6B63\u5728\u9644\u4E0A\u56FE\u7247\u2026");
+      try {
+        const dt = new DataTransfer();
+        for (const im of images) {
+          const bin = atob(im.data.split(",")[1]);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          dt.items.add(new File([arr], String(im.name || "image").replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" }));
+        }
+        input.focus();
+        const handled = !input.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+        if (!handled) {
+          const fi = q('input[type="file"]').filter((f) => !f.disabled && (!f.accept || /image|\*|png|jpe?g/i.test(f.accept)))[0];
+          if (fi) {
+            fi.files = dt.files;
+            fi.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        }
+        await sleep(3e3);
+      } catch (e) {
+        status("\u56FE\u7247\u6CA1\u6709\u8D34\u4E0A\uFF0C\u7EE7\u7EED\u53D1\u6587\u5B57\u2026");
+      }
+    }
     status("\u6B63\u5728\u70B9\u53D1\u9001\u2026");
     const send = await waitFor(() => {
       const b = findSend(cfg);
       return b && !isDisabled(b) ? b : null;
-    }, 5e3);
+    }, images && images.length ? 4e4 : 5e3);
     if (send) send.click();
     else pressEnter(input);
     try {
@@ -194,7 +218,7 @@ ${refs.join("\n")}` : t;
               port.postMessage({ type: "sent" });
             } catch (e) {
             }
-          });
+          }, m.images);
           port.postMessage({ type: "done", text });
         } catch (e) {
           try {
