@@ -702,6 +702,9 @@ function renderNewDebate() {
       <textarea id="q" rows="5" placeholder="例如：我在考虑辞职创业做独立开发，目前存款够生活 18 个月……该不该现在辞职？">${esc(last?.questionDraft || '')}</textarea>
       ${favHtml('q')}
       <div class="simple-only muted" id="lineup" style="margin-top:10px"></div>
+      <details id="oldBox" style="margin-top:10px"><summary>🔗 接着以前和 AI 聊过的对话 <span class="muted">（AI 会记得那个对话里学过的内容）</span></summary>
+        <textarea id="oldUrls" rows="3" style="margin-top:8px" placeholder="打开以前的那个对话，复制浏览器地址栏的网址，贴到这里。可以贴好几个，一行一个。圆桌会自己认出是哪个 AI，没贴的 AI 就开新对话。"></textarea>
+        <div id="oldInfo" class="muted"></div></details>
       <label class="adv-only">（可选）你自己现在偏向哪个选项？有几成把握？ <span class="muted">不会告诉参与讨论的 AI，只给裁判在最后检查：AI 是真有依据，还是在顺着你说。</span></label>
       <input id="lean" class="adv-only" placeholder="例如：我偏向辞职，七成把握">
       <label class="adv-only">🔁 定时重跑 <span class="muted">（比如每周让 AI 重新看一次。到时间自动开始，需要电脑和浏览器开着；错过了会在下次打开时补跑一次）</span></label>
@@ -796,6 +799,25 @@ function renderNewDebate() {
     box.innerHTML = act(old).filter((p) => validSrc(p.source)).map((p) => partRow({ ...p, chatUrl: chatUrls[old.id + '|' + p.name] || '' })).join('');
     if (![...box.querySelectorAll('[data-p=chatUrl]')].some((x) => x.value)) alert('没有找到那场讨论的对话地址（可能是手动粘贴的，或者那时的版本还没记录）。你可以自己把对话网址粘贴到每位 AI 下面的格子里。');
   };
+  $('#oldUrls').addEventListener('input', () => {
+    const tail = (h) => h.split('.').slice(-2).join('.');
+    box.querySelectorAll('[data-p=chatUrl][data-auto]').forEach((i) => { i.value = ''; i.removeAttribute('data-auto'); });
+    const ok = [], bad = [];
+    for (const raw of $('#oldUrls').value.split(/\s+/).filter(Boolean)) {
+      let u = null; try { u = new URL(raw); } catch {}
+      const k = u && /^https?:$/.test(u.protocol) && !/claude\.ai\/code/.test(raw) ? keys.find((x) => { try { return new URL(sites[x].url).hostname === u.hostname; } catch { return false; } }) || keys.find((x) => { try { return tail(new URL(sites[x].url).hostname) === tail(u.hostname); } catch { return false; } }) : null;
+      if (!k) { bad.push(raw.length > 40 ? raw.slice(0, 40) + '…' : raw); continue; }
+      let row = [...box.children].find((r) => r.querySelector('[data-p=source]').value === k && (!r.querySelector('[data-p=chatUrl]').value || r.querySelector('[data-p=chatUrl]').value === raw));
+      if (!row) {
+        const r = ROLES[box.children.length % ROLES.length];
+        const used = new Set([...box.querySelectorAll('[data-p=name]')].map((i) => i.value)); let nm = sites[k].name; for (let n = 2; used.has(nm); n++) nm = sites[k].name + ' ' + n;
+        box.insertAdjacentHTML('beforeend', partRow({ source: k, name: nm, roleName: r.name, rolePrompt: r.prompt })); row = box.children[box.children.length - 1];
+      }
+      const inp = row.querySelector('[data-p=chatUrl]'); inp.value = raw; inp.setAttribute('data-auto', '1'); ok.push(row.querySelector('[data-p=name]').value);
+    }
+    $('#oldInfo').innerHTML = (ok.length ? `✅ ${esc(ok.join('、'))} 会接着旧对话发言。` : '') + (bad.length ? ` <span class="warn">⚠️ 认不出：${esc(bad.join('、'))}。只能接 AI 网站上某个对话的网址（Claude 项目里的讨论串接不上）。</span>` : '');
+    lineup();
+  });
   $('#addPart').onclick = () => {
     const n = box.children.length; const k = keys[n % keys.length]; const r = ROLES[n % ROLES.length];
     box.insertAdjacentHTML('beforeend', partRow({ source: k, name: sites[k].name + ' ' + (n + 1), roleName: r.name, rolePrompt: r.prompt }));

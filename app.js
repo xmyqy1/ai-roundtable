@@ -1052,6 +1052,9 @@ function renderNewDebate() {
       <textarea id="q" rows="5" placeholder="\u4F8B\u5982\uFF1A\u6211\u5728\u8003\u8651\u8F9E\u804C\u521B\u4E1A\u505A\u72EC\u7ACB\u5F00\u53D1\uFF0C\u76EE\u524D\u5B58\u6B3E\u591F\u751F\u6D3B 18 \u4E2A\u6708\u2026\u2026\u8BE5\u4E0D\u8BE5\u73B0\u5728\u8F9E\u804C\uFF1F">${esc((last == null ? void 0 : last.questionDraft) || "")}</textarea>
       ${favHtml("q")}
       <div class="simple-only muted" id="lineup" style="margin-top:10px"></div>
+      <details id="oldBox" style="margin-top:10px"><summary>\u{1F517} \u63A5\u7740\u4EE5\u524D\u548C AI \u804A\u8FC7\u7684\u5BF9\u8BDD <span class="muted">\uFF08AI \u4F1A\u8BB0\u5F97\u90A3\u4E2A\u5BF9\u8BDD\u91CC\u5B66\u8FC7\u7684\u5185\u5BB9\uFF09</span></summary>
+        <textarea id="oldUrls" rows="3" style="margin-top:8px" placeholder="\u6253\u5F00\u4EE5\u524D\u7684\u90A3\u4E2A\u5BF9\u8BDD\uFF0C\u590D\u5236\u6D4F\u89C8\u5668\u5730\u5740\u680F\u7684\u7F51\u5740\uFF0C\u8D34\u5230\u8FD9\u91CC\u3002\u53EF\u4EE5\u8D34\u597D\u51E0\u4E2A\uFF0C\u4E00\u884C\u4E00\u4E2A\u3002\u5706\u684C\u4F1A\u81EA\u5DF1\u8BA4\u51FA\u662F\u54EA\u4E2A AI\uFF0C\u6CA1\u8D34\u7684 AI \u5C31\u5F00\u65B0\u5BF9\u8BDD\u3002"></textarea>
+        <div id="oldInfo" class="muted"></div></details>
       <label class="adv-only">\uFF08\u53EF\u9009\uFF09\u4F60\u81EA\u5DF1\u73B0\u5728\u504F\u5411\u54EA\u4E2A\u9009\u9879\uFF1F\u6709\u51E0\u6210\u628A\u63E1\uFF1F <span class="muted">\u4E0D\u4F1A\u544A\u8BC9\u53C2\u4E0E\u8BA8\u8BBA\u7684 AI\uFF0C\u53EA\u7ED9\u88C1\u5224\u5728\u6700\u540E\u68C0\u67E5\uFF1AAI \u662F\u771F\u6709\u4F9D\u636E\uFF0C\u8FD8\u662F\u5728\u987A\u7740\u4F60\u8BF4\u3002</span></label>
       <input id="lean" class="adv-only" placeholder="\u4F8B\u5982\uFF1A\u6211\u504F\u5411\u8F9E\u804C\uFF0C\u4E03\u6210\u628A\u63E1">
       <label class="adv-only">\u{1F501} \u5B9A\u65F6\u91CD\u8DD1 <span class="muted">\uFF08\u6BD4\u5982\u6BCF\u5468\u8BA9 AI \u91CD\u65B0\u770B\u4E00\u6B21\u3002\u5230\u65F6\u95F4\u81EA\u52A8\u5F00\u59CB\uFF0C\u9700\u8981\u7535\u8111\u548C\u6D4F\u89C8\u5668\u5F00\u7740\uFF1B\u9519\u8FC7\u4E86\u4F1A\u5728\u4E0B\u6B21\u6253\u5F00\u65F6\u8865\u8DD1\u4E00\u6B21\uFF09</span></label>
@@ -1175,6 +1178,53 @@ function renderNewDebate() {
     box.innerHTML = act(old).filter((p) => validSrc(p.source)).map((p) => partRow({ ...p, chatUrl: chatUrls[old.id + "|" + p.name] || "" })).join("");
     if (![...box.querySelectorAll("[data-p=chatUrl]")].some((x) => x.value)) alert("\u6CA1\u6709\u627E\u5230\u90A3\u573A\u8BA8\u8BBA\u7684\u5BF9\u8BDD\u5730\u5740\uFF08\u53EF\u80FD\u662F\u624B\u52A8\u7C98\u8D34\u7684\uFF0C\u6216\u8005\u90A3\u65F6\u7684\u7248\u672C\u8FD8\u6CA1\u8BB0\u5F55\uFF09\u3002\u4F60\u53EF\u4EE5\u81EA\u5DF1\u628A\u5BF9\u8BDD\u7F51\u5740\u7C98\u8D34\u5230\u6BCF\u4F4D AI \u4E0B\u9762\u7684\u683C\u5B50\u91CC\u3002");
   };
+  $("#oldUrls").addEventListener("input", () => {
+    const tail = (h) => h.split(".").slice(-2).join(".");
+    box.querySelectorAll("[data-p=chatUrl][data-auto]").forEach((i) => {
+      i.value = "";
+      i.removeAttribute("data-auto");
+    });
+    const ok = [], bad = [];
+    for (const raw of $("#oldUrls").value.split(/\s+/).filter(Boolean)) {
+      let u = null;
+      try {
+        u = new URL(raw);
+      } catch (e) {
+      }
+      const k = u && /^https?:$/.test(u.protocol) && !/claude\.ai\/code/.test(raw) ? keys.find((x) => {
+        try {
+          return new URL(sites[x].url).hostname === u.hostname;
+        } catch (e) {
+          return false;
+        }
+      }) || keys.find((x) => {
+        try {
+          return tail(new URL(sites[x].url).hostname) === tail(u.hostname);
+        } catch (e) {
+          return false;
+        }
+      }) : null;
+      if (!k) {
+        bad.push(raw.length > 40 ? raw.slice(0, 40) + "\u2026" : raw);
+        continue;
+      }
+      let row = [...box.children].find((r) => r.querySelector("[data-p=source]").value === k && (!r.querySelector("[data-p=chatUrl]").value || r.querySelector("[data-p=chatUrl]").value === raw));
+      if (!row) {
+        const r = ROLES[box.children.length % ROLES.length];
+        const used = new Set([...box.querySelectorAll("[data-p=name]")].map((i) => i.value));
+        let nm = sites[k].name;
+        for (let n = 2; used.has(nm); n++) nm = sites[k].name + " " + n;
+        box.insertAdjacentHTML("beforeend", partRow({ source: k, name: nm, roleName: r.name, rolePrompt: r.prompt }));
+        row = box.children[box.children.length - 1];
+      }
+      const inp = row.querySelector("[data-p=chatUrl]");
+      inp.value = raw;
+      inp.setAttribute("data-auto", "1");
+      ok.push(row.querySelector("[data-p=name]").value);
+    }
+    $("#oldInfo").innerHTML = (ok.length ? `\u2705 ${esc(ok.join("\u3001"))} \u4F1A\u63A5\u7740\u65E7\u5BF9\u8BDD\u53D1\u8A00\u3002` : "") + (bad.length ? ` <span class="warn">\u26A0\uFE0F \u8BA4\u4E0D\u51FA\uFF1A${esc(bad.join("\u3001"))}\u3002\u53EA\u80FD\u63A5 AI \u7F51\u7AD9\u4E0A\u67D0\u4E2A\u5BF9\u8BDD\u7684\u7F51\u5740\uFF08Claude \u9879\u76EE\u91CC\u7684\u8BA8\u8BBA\u4E32\u63A5\u4E0D\u4E0A\uFF09\u3002</span>` : "");
+    lineup();
+  });
   $("#addPart").onclick = () => {
     const n = box.children.length;
     const k = keys[n % keys.length];
