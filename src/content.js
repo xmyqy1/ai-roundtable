@@ -33,7 +33,7 @@
   function findSend(cfg) {
     const own = q(cfg.send).filter(visible);
     if (own.length) return own[own.length - 1];
-    const cands = q('button, [role="button"]').filter(visible).filter((b) => /send|发送|submit|提交|送信/i.test(label(b)));
+    const cands = q('button, [role="button"]').filter(visible).filter((b) => /send|发送|發送|傳送|传送|submit|提交|送信/i.test(label(b)));
     return cands[cands.length - 1] || null;
   }
 

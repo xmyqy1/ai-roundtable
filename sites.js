@@ -99,10 +99,10 @@ const DEFAULT_SITES = {
   },
   copilot: {
     name: "Microsoft Copilot",
-    url: "https://copilot.microsoft.com/",
-    input: "textarea#userInput, textarea",
-    send: 'button[data-testid="submit-button"], button[aria-label="Submit message"]',
-    response: '[data-content="ai-message"]',
+    url: "https://copilot.com/",
+    input: '.fai-EditorInput__input[contenteditable="true"], textarea#userInput, textarea',
+    send: 'button[aria-label="\u50B3\u9001"], button[aria-label="\u53D1\u9001"], button[aria-label="\u9001\u4FE1"], button[aria-label="Send"], button[data-testid="submit-button"], button[aria-label="Submit message"]',
+    response: '[data-testid="markdown-reply"], [data-content="ai-message"]',
     stop: ""
   },
   lechat: {

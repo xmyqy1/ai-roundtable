@@ -80,9 +80,10 @@ const DEFAULT_SITES = {
     response: '[id^="markdown-content"], .prose', stop: '',
   },
   copilot: {
-    name: 'Microsoft Copilot', url: 'https://copilot.microsoft.com/',
-    input: 'textarea#userInput, textarea', send: 'button[data-testid="submit-button"], button[aria-label="Submit message"]',
-    response: '[data-content="ai-message"]', stop: '',
+    name: 'Microsoft Copilot', url: 'https://copilot.com/',
+    input: '.fai-EditorInput__input[contenteditable="true"], textarea#userInput, textarea',
+    send: 'button[aria-label="傳送"], button[aria-label="发送"], button[aria-label="送信"], button[aria-label="Send"], button[data-testid="submit-button"], button[aria-label="Submit message"]',
+    response: '[data-testid="markdown-reply"], [data-content="ai-message"]', stop: '',
   },
   lechat: {
     name: 'Mistral Le Chat', url: 'https://chat.mistral.ai/chat',
