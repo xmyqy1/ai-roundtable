@@ -428,7 +428,7 @@ async function checkSite(k) {
       const timer = setTimeout(() => done(false), 12000);
       port.onMessage.addListener((m) => {
         if (m.type !== 'pong') return;
-        if (m.blocker) { why = m.blocker; done(false); } else if (m.hasInput) done(true); else if (++n < 6) setTimeout(() => { try { port.postMessage({ type: 'ping', cfg: site }); } catch { done(false); } }, 1200); else done(false);
+        if (m.hasInput && !m.blocker) done(true); else if (++n < 6) setTimeout(() => { try { port.postMessage({ type: 'ping', cfg: site }); } catch { done(false); } }, 1200); else { why = m.blocker || ''; done(false); }
       });
       port.onDisconnect.addListener(() => done(false));
       port.postMessage({ type: 'ping', cfg: site });
@@ -574,7 +574,8 @@ function msgHtml(m, i) {
       <div class="row"><div class="fit"><button class="primary small" data-submit="1" data-idx="${i}">提交回答</button>
         <button class="small" data-skip="1" data-idx="${i}">跳过这一位</button></div></div></div>`;
   } else {
-    const shown = m.kind === 'judge' && !m.streaming ? (m.content || '').replace(/^.*【一句话结论】.*\n?/m, '') : m.content;
+    const s0 = current(); const hl = m.kind === 'judge' && !m.streaming && s0 && !(running && running.sessionId === s0.id) && lastJudge(s0) === m && headline(s0);
+    const shown = hl ? (m.content || '').replace(/^.*【一句话结论】.*\n?/m, '') : m.content;
     body = `<div class="body ${m.streaming ? 'cursor' : ''}">${m.kind === 'user' ? esc(m.content).replace(/\n/g, '<br>') : tagify(md(shown || (m.streaming ? (m.status || '准备中…') : '')))}</div>`;
     const s = current();
     if (m.kind === 'ai' && !m.streaming && !m.error && !noFold && s && i < foldLimit(s) && (m.content || '').length > 160) {
@@ -817,7 +818,7 @@ function renderNewDebate() {
       <label style="margin:0;color:var(--text)"><input type="checkbox" id="indep" style="width:auto" ${last?.independentFirst === false ? '' : 'checked'}>
       第一轮各自独立作答（互相看不到，避免被第一个发言的带偏）</label>
       <label style="margin:0;color:var(--text)"><input type="checkbox" id="parallel" style="width:auto" ${last?.parallel === false ? '' : 'checked'}>
-      第一轮独立作答时，几个 AI 同时回答 <span class="muted">（快很多；如果某个网站同时回答时读不到内容，就关掉这项）</span></label>
+      几个 AI 同时回答 <span class="muted">（第一轮独立作答时；没有主持人、也没开点名提问时，后面几轮也同时发言。快很多；如果某个网站同时回答时读不到内容，就关掉这项）</span></label>
       <label style="margin:0;color:var(--text)"><input type="checkbox" id="untilDone" style="width:auto" ${last?.untilDone === false ? '' : 'checked'}>
       讨论到有结论为止 <span class="muted">（每轮之后主持人判断是否已有结论，有了就提前结束并出报告；上面的轮数是上限，想让它多讨论就调大）</span></label>
       <label style="margin:0;color:var(--text)"><input type="checkbox" id="direct" style="width:auto" ${last?.direct === false ? '' : 'checked'}>
@@ -875,7 +876,12 @@ function renderNewDebate() {
   for (const [btn, det] of [['#tMat', '#matBox'], ['#tOld', '#oldBox']]) $(btn).onclick = () => { const d = $(det); d.open = !d.open; if (d.open) d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   new MutationObserver(() => lineup()).observe(box, { childList: true });
   // ===== 智能推荐：根据问题自动挑最合适的几位（默认 3 位，排除容易掉线的网站） =====
-  let autoPick = true; let rec = null; let recTimer = null; let chipsOpen = false;
+  let autoPick = true; let rec = null; let recTimer = null; let chipsOpen = false; let recDefaults = false; let factTouched = false;
+  $('#fact').addEventListener('change', () => (factTouched = true));
+  // 手动改过参与者（加一位、删除、改来源或角色、套模板、贴旧对话）后，就不再自动替换
+  box.addEventListener('change', () => (autoPick = false)); box.addEventListener('click', (e) => { if (e.target.closest('[data-rm]')) autoPick = false; });
+  for (const id of ['#addPart', '#tpl', '#contFrom']) $(id).addEventListener(id === '#addPart' ? 'click' : 'change', () => (autoPick = false));
+  $('#oldUrls').addEventListener('input', () => (autoPick = false));
   // 只从你勾选过「平时在用」的网站里挑（没勾过就从全部里挑），并排除易掉线的
   const recAvail = () => { const ok = keys.filter((k) => AI_PROFILES[k] && !isFlaky(k)); const mine = ok.filter((k) => mySites[k]); return mine.length >= 3 ? mine : ok; };
   const computeRec = () => {
@@ -894,8 +900,8 @@ function renderNewDebate() {
     [...box.children].forEach((row, i) => setRole(row, order[i] || '自由发言'));
     if (r.judge && validSrc(r.judge)) $('#judge').value = r.judge;
     // 推荐的流程：3 位同时独立作答 → 主持整理争议点 → 同时质疑并修正立场 → 不参与讨论的裁判总结
-    $('#rounds').value = 2; $('#direct').checked = false; $('#indep').checked = true; $('#parallel').checked = true;
-    $('#fact').value = r.fact && validSrc(r.fact) ? r.fact : 'none';
+    if (!recDefaults) { recDefaults = true; $('#rounds').value = 2; $('#direct').checked = false; $('#indep').checked = true; $('#parallel').checked = true; }
+    if (!factTouched) $('#fact').value = r.fact && validSrc(r.fact) ? r.fact : 'none';
     lineup();
   };
   const recUi = () => {
@@ -907,7 +913,7 @@ function renderNewDebate() {
       <div class="rec-h"><span class="spark">✦</span><b>智能推荐</b>${rec.topics.length ? `<span class="rec-tp">${rec.topics.map((t) => `<i>${esc(t)}</i>`).join('')}</span>` : '<span class="rec-tp"><i>通用问题</i></span>'}<button class="rec-link" data-map>AI 能力图鉴 →</button></div>
       <div class="rec-ps">${rec.picks.map((c) => `<div class="rec-p">${avatar(c.k, 34)}<div><b>${esc(sites[c.k].name)}</b><small>${esc(c.why.length ? '擅长' + c.why.join('、') : AI_PROFILES[c.k].tag)}</small></div></div>`).join('')}
         ${rec.judge && !rec.picks.some((c) => c.k === rec.judge) ? `<div class="rec-p rec-j">${avatar(rec.judge, 34)}<div><b>${esc(sites[rec.judge].name)}</b><em>裁判</em><small>不参与讨论，最后客观总结</small></div></div>` : ''}</div>
-      <div class="rec-f">${same ? `<span>✓ 已按推荐选好 · 讨论 2 轮${rec.fact ? ` · ${esc(sites[rec.fact].name)} 核查事实` : ''}</span>` : `<span>你改过人选。</span><button class="rec-go" data-recgo>按推荐重新选</button>`}<button class="rec-link" data-swap style="margin-left:auto">${chipsOpen ? '收起 ▴' : '自己换人 ▾'}</button></div></div>`;
+      <div class="rec-f">${same ? `<span>✓ 已按推荐选好 · 讨论 ${esc($('#rounds').value)} 轮${rec.fact ? ` · ${esc(sites[rec.fact].name)} 核查事实` : ''}</span>` : `<span>你改过人选。</span><button class="rec-go" data-recgo>按推荐重新选</button>`}<button class="rec-link" data-swap style="margin-left:auto">${chipsOpen ? '收起 ▴' : '自己换人 ▾'}</button></div></div>`;
     $('#aicWrap').hidden = !chipsOpen;
   };
   const refreshRec = () => { rec = computeRec(); if (rec && autoPick) applyRec(rec); recUi(); };
@@ -1014,7 +1020,7 @@ function renderNewDebate() {
         $('#mat').value = ($('#mat').value.trim() ? $('#mat').value.trim() + '\n\n' : '') + `【${f.name}】\n${t}`;
       } catch (err) { alert(`读「${f.name}」失败：${err.message}`); }
     }
-    matInfo();
+    matInfo(); if (typeof refreshRec === 'function') refreshRec();
   });
   const applyAdvice = (adv) => {
     autoPick = false;
@@ -1129,7 +1135,7 @@ function renderNewDebate() {
       judgeSource: $('#judge').value,
       independentFirst: $('#indep').checked,
       disputes: $('#disputes').checked,
-      parallel: $('#parallel').checked,
+      parallel: $('#parallel').checked, parallelLater: true,
       peer: $('#peer').checked,
       direct: $('#direct').checked,
       untilDone: $('#untilDone').checked,
@@ -1476,6 +1482,7 @@ function noteSiteFail(k, err) {
   if (/网页被关闭|已停止|手动接管/.test(err)) return false;
   if (running && (code === 'login' || code === 'captcha')) (running.dead || (running.dead = new Set())).add(k);
   const now = Date.now(); const f = (siteFails[k] || []).filter((t) => now - t < 86400000); f.push(now); siteFails[k] = f; LS.set('siteFails', siteFails);
+  if (!['login', 'captcha', 'rate'].includes(code)) { f.pop(); siteFails[k] = f; LS.set('siteFails', siteFails); return false; }
   if ((code === 'login' || f.length >= 2) && !isFlaky(k)) { const lf = LS.get('flakySites', {}); lf[k] = true; LS.set('flakySites', lf); const why = LS.get('flakyWhy', {}); why[k] = { code, at: now }; LS.set('flakyWhy', why); return true; }
   return false;
 }
@@ -1497,11 +1504,11 @@ async function getAnswer(s, idx, source, tabKey, webPromptFn, manualPrompt, full
       if (siteFails[source]) { delete siteFails[source]; LS.set('siteFails', siteFails); }
       return;
     } catch (e) {
-      const auto = noteSiteFail(source, e.message);
+      const em = String((e && e.message) || e); const auto = noteSiteFail(source, em);
       msg.streaming = false; msg.status = '';
       if (running && !o.par) running.cur = null;
       if (running?.stop) { msg.error = true; msg.content = '（已停止）'; updateMsgDom(s.id, idx); return; }
-      note = `${sourceLabel(source)} 自动操作失败：${e.message.replace(/^\[\w+\]\s*/, '')}${auto ? ' 已自动把它标为「易掉线」，以后不再推荐它（可以在 AI 能力图鉴里取消）。' : ''} 已切换成复制粘贴，你可以手动发给它（或别的 AI）。${s.config.imgNames && s.config.imgNames.length ? '这场讨论带了图片，手动发的时候请把图片也一起传给它。' : ''}`;
+      note = `${sourceLabel(source)} 自动操作失败：${em.replace(/^\[\w+\]\s*/, '')}${auto ? ' 已自动把它标为「易掉线」，以后不再推荐它（可以在 AI 能力图鉴里取消）。' : ''} 已切换成复制粘贴，你可以手动发给它（或别的 AI）。${s.config.imgNames && s.config.imgNames.length ? '这场讨论带了图片，手动发的时候请把图片也一起传给它。' : ''}`;
       manualPrompt = prompt || manualPrompt;
       msg.content = '';
     }
@@ -1637,7 +1644,7 @@ async function runDebate(s, nRounds, judgeOnly = false, opts = {}) {
       running.roundInfo = nRounds > 1 ? `第 ${round} 轮（这次共 ${nRounds} 轮，现在是第 ${k + 1} 轮）` : `第 ${round} 轮`;
       pushMsg(s, { kind: 'round', content: opts.roundTitle ? `第 ${round} 轮 · ${opts.roundTitle}` : `第 ${round} 轮` });
       // 第一轮独立作答；没有主持人、也没开点名提问时，后面的轮次也同时发言（看到的是同一份上一轮内容，更快，也不会被同一轮先说的人带偏）
-      const parLater = round > 1 && s.config.parallel !== false && !s.config.direct && !act(s).some((p) => p.roleName === '主持人');
+      const parLater = round > 1 && s.config.parallelLater && s.config.parallel !== false && !s.config.direct && !act(s).some((p) => p.roleName === '主持人');
       const snapshot = (round === 1 && s.config.independentFirst) || parLater ? s.messages.slice() : null;
       if (snapshot && s.config.parallel !== false && act(s).length > 1) {
         await runParallel(act(s).map((p) => ({ key: s.id + '|' + p.name, name: p.name, run: (onSent) => speak(s, p, round, isLast, snapshot, opts.instr, { par: true, onSent }) })));

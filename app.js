@@ -715,10 +715,7 @@ async function checkSite(k) {
       const timer = setTimeout(() => done(false), 12e3);
       port.onMessage.addListener((m) => {
         if (m.type !== "pong") return;
-        if (m.blocker) {
-          why = m.blocker;
-          done(false);
-        } else if (m.hasInput) done(true);
+        if (m.hasInput && !m.blocker) done(true);
         else if (++n < 6) setTimeout(() => {
           try {
             port.postMessage({ type: "ping", cfg: site });
@@ -726,7 +723,10 @@ async function checkSite(k) {
             done(false);
           }
         }, 1200);
-        else done(false);
+        else {
+          why = m.blocker || "";
+          done(false);
+        }
       });
       port.onDisconnect.addListener(() => done(false));
       port.postMessage({ type: "ping", cfg: site });
@@ -909,7 +909,9 @@ function msgHtml(m, i) {
       <div class="row"><div class="fit"><button class="primary small" data-submit="1" data-idx="${i}">\u63D0\u4EA4\u56DE\u7B54</button>
         <button class="small" data-skip="1" data-idx="${i}">\u8DF3\u8FC7\u8FD9\u4E00\u4F4D</button></div></div></div>`;
   } else {
-    const shown = m.kind === "judge" && !m.streaming ? (m.content || "").replace(/^.*【一句话结论】.*\n?/m, "") : m.content;
+    const s0 = current();
+    const hl = m.kind === "judge" && !m.streaming && s0 && !(running && running.sessionId === s0.id) && lastJudge(s0) === m && headline(s0);
+    const shown = hl ? (m.content || "").replace(/^.*【一句话结论】.*\n?/m, "") : m.content;
     body = `<div class="body ${m.streaming ? "cursor" : ""}">${m.kind === "user" ? esc(m.content).replace(/\n/g, "<br>") : tagify(md(shown || (m.streaming ? m.status || "\u51C6\u5907\u4E2D\u2026" : "")))}</div>`;
     const s = current();
     if (m.kind === "ai" && !m.streaming && !m.error && !noFold && s && i < foldLimit(s) && (m.content || "").length > 160) {
@@ -1224,7 +1226,7 @@ function renderNewDebate() {
       <label style="margin:0;color:var(--text)"><input type="checkbox" id="indep" style="width:auto" ${(last == null ? void 0 : last.independentFirst) === false ? "" : "checked"}>
       \u7B2C\u4E00\u8F6E\u5404\u81EA\u72EC\u7ACB\u4F5C\u7B54\uFF08\u4E92\u76F8\u770B\u4E0D\u5230\uFF0C\u907F\u514D\u88AB\u7B2C\u4E00\u4E2A\u53D1\u8A00\u7684\u5E26\u504F\uFF09</label>
       <label style="margin:0;color:var(--text)"><input type="checkbox" id="parallel" style="width:auto" ${(last == null ? void 0 : last.parallel) === false ? "" : "checked"}>
-      \u7B2C\u4E00\u8F6E\u72EC\u7ACB\u4F5C\u7B54\u65F6\uFF0C\u51E0\u4E2A AI \u540C\u65F6\u56DE\u7B54 <span class="muted">\uFF08\u5FEB\u5F88\u591A\uFF1B\u5982\u679C\u67D0\u4E2A\u7F51\u7AD9\u540C\u65F6\u56DE\u7B54\u65F6\u8BFB\u4E0D\u5230\u5185\u5BB9\uFF0C\u5C31\u5173\u6389\u8FD9\u9879\uFF09</span></label>
+      \u51E0\u4E2A AI \u540C\u65F6\u56DE\u7B54 <span class="muted">\uFF08\u7B2C\u4E00\u8F6E\u72EC\u7ACB\u4F5C\u7B54\u65F6\uFF1B\u6CA1\u6709\u4E3B\u6301\u4EBA\u3001\u4E5F\u6CA1\u5F00\u70B9\u540D\u63D0\u95EE\u65F6\uFF0C\u540E\u9762\u51E0\u8F6E\u4E5F\u540C\u65F6\u53D1\u8A00\u3002\u5FEB\u5F88\u591A\uFF1B\u5982\u679C\u67D0\u4E2A\u7F51\u7AD9\u540C\u65F6\u56DE\u7B54\u65F6\u8BFB\u4E0D\u5230\u5185\u5BB9\uFF0C\u5C31\u5173\u6389\u8FD9\u9879\uFF09</span></label>
       <label style="margin:0;color:var(--text)"><input type="checkbox" id="untilDone" style="width:auto" ${(last == null ? void 0 : last.untilDone) === false ? "" : "checked"}>
       \u8BA8\u8BBA\u5230\u6709\u7ED3\u8BBA\u4E3A\u6B62 <span class="muted">\uFF08\u6BCF\u8F6E\u4E4B\u540E\u4E3B\u6301\u4EBA\u5224\u65AD\u662F\u5426\u5DF2\u6709\u7ED3\u8BBA\uFF0C\u6709\u4E86\u5C31\u63D0\u524D\u7ED3\u675F\u5E76\u51FA\u62A5\u544A\uFF1B\u4E0A\u9762\u7684\u8F6E\u6570\u662F\u4E0A\u9650\uFF0C\u60F3\u8BA9\u5B83\u591A\u8BA8\u8BBA\u5C31\u8C03\u5927\uFF09</span></label>
       <label style="margin:0;color:var(--text)"><input type="checkbox" id="direct" style="width:auto" ${(last == null ? void 0 : last.direct) === false ? "" : "checked"}>
@@ -1332,6 +1334,15 @@ function renderNewDebate() {
   let rec = null;
   let recTimer = null;
   let chipsOpen = false;
+  let recDefaults = false;
+  let factTouched = false;
+  $("#fact").addEventListener("change", () => factTouched = true);
+  box.addEventListener("change", () => autoPick = false);
+  box.addEventListener("click", (e) => {
+    if (e.target.closest("[data-rm]")) autoPick = false;
+  });
+  for (const id of ["#addPart", "#tpl", "#contFrom"]) $(id).addEventListener(id === "#addPart" ? "click" : "change", () => autoPick = false);
+  $("#oldUrls").addEventListener("input", () => autoPick = false);
   const recAvail = () => {
     const ok = keys.filter((k) => AI_PROFILES[k] && !isFlaky(k));
     const mine = ok.filter((k) => mySites[k]);
@@ -1355,11 +1366,14 @@ function renderNewDebate() {
     const order = ["\u63D0\u6848\u8005", "\u53CD\u65B9\u8FA9\u624B", "\u52A1\u5B9E\u6D3E", "\u98CE\u9669\u5B98"];
     [...box.children].forEach((row, i) => setRole(row, order[i] || "\u81EA\u7531\u53D1\u8A00"));
     if (r.judge && validSrc(r.judge)) $("#judge").value = r.judge;
-    $("#rounds").value = 2;
-    $("#direct").checked = false;
-    $("#indep").checked = true;
-    $("#parallel").checked = true;
-    $("#fact").value = r.fact && validSrc(r.fact) ? r.fact : "none";
+    if (!recDefaults) {
+      recDefaults = true;
+      $("#rounds").value = 2;
+      $("#direct").checked = false;
+      $("#indep").checked = true;
+      $("#parallel").checked = true;
+    }
+    if (!factTouched) $("#fact").value = r.fact && validSrc(r.fact) ? r.fact : "none";
     lineup();
   };
   const recUi = () => {
@@ -1376,7 +1390,7 @@ function renderNewDebate() {
       <div class="rec-h"><span class="spark">\u2726</span><b>\u667A\u80FD\u63A8\u8350</b>${rec.topics.length ? `<span class="rec-tp">${rec.topics.map((t) => `<i>${esc(t)}</i>`).join("")}</span>` : '<span class="rec-tp"><i>\u901A\u7528\u95EE\u9898</i></span>'}<button class="rec-link" data-map>AI \u80FD\u529B\u56FE\u9274 \u2192</button></div>
       <div class="rec-ps">${rec.picks.map((c) => `<div class="rec-p">${avatar(c.k, 34)}<div><b>${esc(sites[c.k].name)}</b><small>${esc(c.why.length ? "\u64C5\u957F" + c.why.join("\u3001") : AI_PROFILES[c.k].tag)}</small></div></div>`).join("")}
         ${rec.judge && !rec.picks.some((c) => c.k === rec.judge) ? `<div class="rec-p rec-j">${avatar(rec.judge, 34)}<div><b>${esc(sites[rec.judge].name)}</b><em>\u88C1\u5224</em><small>\u4E0D\u53C2\u4E0E\u8BA8\u8BBA\uFF0C\u6700\u540E\u5BA2\u89C2\u603B\u7ED3</small></div></div>` : ""}</div>
-      <div class="rec-f">${same ? `<span>\u2713 \u5DF2\u6309\u63A8\u8350\u9009\u597D \xB7 \u8BA8\u8BBA 2 \u8F6E${rec.fact ? ` \xB7 ${esc(sites[rec.fact].name)} \u6838\u67E5\u4E8B\u5B9E` : ""}</span>` : `<span>\u4F60\u6539\u8FC7\u4EBA\u9009\u3002</span><button class="rec-go" data-recgo>\u6309\u63A8\u8350\u91CD\u65B0\u9009</button>`}<button class="rec-link" data-swap style="margin-left:auto">${chipsOpen ? "\u6536\u8D77 \u25B4" : "\u81EA\u5DF1\u6362\u4EBA \u25BE"}</button></div></div>`;
+      <div class="rec-f">${same ? `<span>\u2713 \u5DF2\u6309\u63A8\u8350\u9009\u597D \xB7 \u8BA8\u8BBA ${esc($("#rounds").value)} \u8F6E${rec.fact ? ` \xB7 ${esc(sites[rec.fact].name)} \u6838\u67E5\u4E8B\u5B9E` : ""}</span>` : `<span>\u4F60\u6539\u8FC7\u4EBA\u9009\u3002</span><button class="rec-go" data-recgo>\u6309\u63A8\u8350\u91CD\u65B0\u9009</button>`}<button class="rec-link" data-swap style="margin-left:auto">${chipsOpen ? "\u6536\u8D77 \u25B4" : "\u81EA\u5DF1\u6362\u4EBA \u25BE"}</button></div></div>`;
     $("#aicWrap").hidden = !chipsOpen;
   };
   const refreshRec = () => {
@@ -1603,6 +1617,7 @@ ${t}`;
       }
     }
     matInfo();
+    if (typeof refreshRec === "function") refreshRec();
   });
   const applyAdvice = (adv) => {
     autoPick = false;
@@ -1780,6 +1795,7 @@ ${t}`;
       independentFirst: $("#indep").checked,
       disputes: $("#disputes").checked,
       parallel: $("#parallel").checked,
+      parallelLater: true,
       peer: $("#peer").checked,
       direct: $("#direct").checked,
       untilDone: $("#untilDone").checked,
@@ -2285,6 +2301,12 @@ function noteSiteFail(k, err) {
   f.push(now);
   siteFails[k] = f;
   LS.set("siteFails", siteFails);
+  if (!["login", "captcha", "rate"].includes(code)) {
+    f.pop();
+    siteFails[k] = f;
+    LS.set("siteFails", siteFails);
+    return false;
+  }
   if ((code === "login" || f.length >= 2) && !isFlaky(k)) {
     const lf = LS.get("flakySites", {});
     lf[k] = true;
@@ -2337,7 +2359,8 @@ async function getAnswer(s, idx, source, tabKey, webPromptFn, manualPrompt, full
       }
       return;
     } catch (e) {
-      const auto = noteSiteFail(source, e.message);
+      const em = String(e && e.message || e);
+      const auto = noteSiteFail(source, em);
       msg.streaming = false;
       msg.status = "";
       if (running && !o.par) running.cur = null;
@@ -2347,7 +2370,7 @@ async function getAnswer(s, idx, source, tabKey, webPromptFn, manualPrompt, full
         updateMsgDom(s.id, idx);
         return;
       }
-      note = `${sourceLabel(source)} \u81EA\u52A8\u64CD\u4F5C\u5931\u8D25\uFF1A${e.message.replace(/^\[\w+\]\s*/, "")}${auto ? " \u5DF2\u81EA\u52A8\u628A\u5B83\u6807\u4E3A\u300C\u6613\u6389\u7EBF\u300D\uFF0C\u4EE5\u540E\u4E0D\u518D\u63A8\u8350\u5B83\uFF08\u53EF\u4EE5\u5728 AI \u80FD\u529B\u56FE\u9274\u91CC\u53D6\u6D88\uFF09\u3002" : ""} \u5DF2\u5207\u6362\u6210\u590D\u5236\u7C98\u8D34\uFF0C\u4F60\u53EF\u4EE5\u624B\u52A8\u53D1\u7ED9\u5B83\uFF08\u6216\u522B\u7684 AI\uFF09\u3002${s.config.imgNames && s.config.imgNames.length ? "\u8FD9\u573A\u8BA8\u8BBA\u5E26\u4E86\u56FE\u7247\uFF0C\u624B\u52A8\u53D1\u7684\u65F6\u5019\u8BF7\u628A\u56FE\u7247\u4E5F\u4E00\u8D77\u4F20\u7ED9\u5B83\u3002" : ""}`;
+      note = `${sourceLabel(source)} \u81EA\u52A8\u64CD\u4F5C\u5931\u8D25\uFF1A${em.replace(/^\[\w+\]\s*/, "")}${auto ? " \u5DF2\u81EA\u52A8\u628A\u5B83\u6807\u4E3A\u300C\u6613\u6389\u7EBF\u300D\uFF0C\u4EE5\u540E\u4E0D\u518D\u63A8\u8350\u5B83\uFF08\u53EF\u4EE5\u5728 AI \u80FD\u529B\u56FE\u9274\u91CC\u53D6\u6D88\uFF09\u3002" : ""} \u5DF2\u5207\u6362\u6210\u590D\u5236\u7C98\u8D34\uFF0C\u4F60\u53EF\u4EE5\u624B\u52A8\u53D1\u7ED9\u5B83\uFF08\u6216\u522B\u7684 AI\uFF09\u3002${s.config.imgNames && s.config.imgNames.length ? "\u8FD9\u573A\u8BA8\u8BBA\u5E26\u4E86\u56FE\u7247\uFF0C\u624B\u52A8\u53D1\u7684\u65F6\u5019\u8BF7\u628A\u56FE\u7247\u4E5F\u4E00\u8D77\u4F20\u7ED9\u5B83\u3002" : ""}`;
       manualPrompt = prompt2 || manualPrompt;
       msg.content = "";
     }
@@ -2517,7 +2540,7 @@ async function runDebate(s, nRounds, judgeOnly = false, opts = {}) {
       const isLast = k === nRounds - 1;
       running.roundInfo = nRounds > 1 ? `\u7B2C ${round} \u8F6E\uFF08\u8FD9\u6B21\u5171 ${nRounds} \u8F6E\uFF0C\u73B0\u5728\u662F\u7B2C ${k + 1} \u8F6E\uFF09` : `\u7B2C ${round} \u8F6E`;
       pushMsg(s, { kind: "round", content: opts.roundTitle ? `\u7B2C ${round} \u8F6E \xB7 ${opts.roundTitle}` : `\u7B2C ${round} \u8F6E` });
-      const parLater = round > 1 && s.config.parallel !== false && !s.config.direct && !act(s).some((p) => p.roleName === "\u4E3B\u6301\u4EBA");
+      const parLater = round > 1 && s.config.parallelLater && s.config.parallel !== false && !s.config.direct && !act(s).some((p) => p.roleName === "\u4E3B\u6301\u4EBA");
       const snapshot = round === 1 && s.config.independentFirst || parLater ? s.messages.slice() : null;
       if (snapshot && s.config.parallel !== false && act(s).length > 1) {
         await runParallel(act(s).map((p) => ({ key: s.id + "|" + p.name, name: p.name, run: (onSent) => speak(s, p, round, isLast, snapshot, opts.instr, { par: true, onSent }) })));

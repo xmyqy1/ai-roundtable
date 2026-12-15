@@ -185,12 +185,12 @@ const AI_PROFILES = {
   )
 };
 const AI_TOPICS = [
-  { k: "code", n: "\u7F16\u7A0B\u6280\u672F", re: /代码|编程|程序|bug|报错|python|javascript|\bjs\b|java|api|sql|数据库|算法|插件|部署|服务器|前端|后端|github|脚本|公式|网站|app/i, w: { code: 3, reason: 1 } },
+  { k: "code", n: "\u7F16\u7A0B\u6280\u672F", re: /代码|编程|程序|bug|报错|python|javascript|\b(js|java|api|sql|app)\b|数据库|算法|插件|部署|服务器|前端|后端|github|脚本|excel ?公式|网站开发|写个网站/i, w: { code: 3, reason: 1 } },
   { k: "money", n: "\u7B97\u8D26\u7406\u8D22", re: /投资|理财|股票|基金|利率|贷款|房贷|收益|成本|预算|报价|定价|利润|财务|税|多少钱|划算|概率|计算|存款|工资|收入/, w: { reason: 3, critic: 1, search: 1 } },
-  { k: "biz", n: "\u5DE5\u4F5C\u51B3\u7B56", re: /创业|辞职|跳槽|工作|职业|公司|业务|客户|市场|产品|运营|管理|团队|合同|谈判|offer|该不该|要不要|选哪|还是/i, w: { reason: 2, critic: 2, creative: 1 } },
-  { k: "write", n: "\u5199\u4F5C\u6539\u7A3F", re: /文案|改稿|润色|写一|邮件|文章|标题|简历|演讲|稿|翻译|措辞|提示词|prompt|作文|信/i, w: { write: 3, creative: 1, critic: 1 } },
+  { k: "biz", n: "\u5DE5\u4F5C\u51B3\u7B56", re: /创业|辞职|跳槽|工作|职业|公司|业务|客户|市场|产品|运营|管理|团队|合同|谈判|offer|该不该|要不要|选哪个|值不值得/i, w: { reason: 2, critic: 2, creative: 1 } },
+  { k: "write", n: "\u5199\u4F5C\u6539\u7A3F", re: /文案|改稿|润色|写一|邮件|文章|标题|简历|演讲|稿|翻译|措辞|提示词|prompt|作文|写信|回信|书信|信件|致辞/i, w: { write: 3, creative: 1, critic: 1 } },
   { k: "creative", n: "\u521B\u610F\u70B9\u5B50", re: /创意|点子|想法|起名|名字|品牌|故事|剧本|视频|设计|广告|slogan|seedance|分镜|镜头|画面|活动|策划/i, w: { creative: 3, write: 1 } },
-  { k: "fresh", n: "\u6700\u65B0\u4E8B\u5B9E", re: /最新|今年|明年|新闻|政策|规定|法律|法规|价格|行情|现在|最近|官方|签证|对比|评测|哪家|排名/, w: { search: 3, critic: 1 } },
+  { k: "fresh", n: "\u6700\u65B0\u4E8B\u5B9E", re: /最新|今年|明年|新闻|政策|规定|法律|法规|价格|行情|最近|官方|签证|评测|哪家好|排名/, w: { search: 3, critic: 1 } },
   { k: "cn", n: "\u56FD\u5185\u751F\u6D3B", re: /中国|国内|北京|上海|深圳|广州|抖音|淘宝|拼多多|微信|小红书|高考|社保|户口|医保|买房|装修|彩礼|结婚/, w: { cn: 3, search: 1 } },
   { k: "study", n: "\u5B66\u4E60\u7814\u7A76", re: /论文|研究|学术|考试|学习|课程|原理|科学|医学|健康|症状|孩子|教育/, w: { reason: 2, search: 2, critic: 1 } },
   { k: "long", n: "\u957F\u8D44\u6599", re: /文档|合同|论文|报告|资料|pdf|附件|这份|全文/i, w: { long: 3 } }
