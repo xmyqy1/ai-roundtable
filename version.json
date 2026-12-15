@@ -1,6 +1,6 @@
 {
- "version": "0.18.1",
- "notes": "讨论进行中和每轮之间，补充说明的框下面多了「📎 加文件或图片」：PDF、Word、Excel、PPT、文本会自动读出文字，图片会随下一条消息发给各个 AI，不用再复制粘贴。",
+ "version": "0.19.0",
+ "notes": "新版：①写下问题后自动推荐最合适的 3 位 AI，外加一位不参与讨论的裁判；②新增「AI 能力图鉴」，看每家 AI 的优势和短板；③总要重新登录的网站（Dola、豆包）默认不推荐，遇到登录或验证页面会自动停下并改用复制粘贴；④讨论结束后先看结论报告，讨论过程放在另一个标签里，底部输入框收成一行；⑤推荐的流程改成 2 轮、每轮同时发言，更快。",
  "files": [
   "README.md",
   "app.html",
@@ -14,10 +14,12 @@
   "marked.min.js",
   "pdf.min.js",
   "pdf.worker.min.js",
+  "profiles.js",
   "purify.min.js",
   "sites.js",
   "src/app.js",
   "src/content.js",
+  "src/profiles.js",
   "src/sites.js",
   "请勿移动此文件夹.txt"
  ]

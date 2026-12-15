@@ -99,14 +99,40 @@
     }
   }
 
+  // 识别“要重新登录 / 人机验证”这类拦截页面。识别到就马上停下，不再反复自动操作（越试越容易被风控）
+  // noInput=true 时才用“页面上有登录按钮”这条（有的网站不登录也能聊，页面上一直挂着登录按钮）
+  function detectBlocker(noInput) {
+    if (/(^|\/)(login|signin|sign-in|sign_in|auth|passport)(\/|$|\?)/i.test(location.pathname) || /passport\.|accounts\.google\.com|^auth\./i.test(location.hostname)) return 'login';
+    const big = (el) => { const r = el.getBoundingClientRect(); return r.width > 60 && r.height > 60 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth; };
+    const inModal = (el) => !!el.closest('[role="dialog"], [aria-modal="true"]');
+    // 人机验证：只认弹窗里、或整页没有输入框时出现的大块验证框（不认右下角的 reCAPTCHA v3 小标志和隐形组件）
+    if (q('iframe').some((f) => visible(f) && big(f) && (noInput || inModal(f)) && /recaptcha|hcaptcha|turnstile|captcha|challenges\.cloudflare/i.test(f.src || '') && !/size=invisible/i.test(f.src || ''))) return 'captcha';
+    for (const d of q('[role="dialog"], [aria-modal="true"]').filter(visible)) {
+      const t = (d.innerText || '').slice(0, 800);
+      if (/验证码|人机验证|安全验证|verify you are human|i'm not a robot|ロボットではありません/i.test(t)) return 'captcha';
+      // 登录弹窗：要有登录字样，并且有密码 / 手机号 / 邮箱输入框（普通的公告弹窗不算）
+      if (/(^|[^退])(登录|登入)|ログイン|サインイン|\blog ?in\b|\bsign ?in\b/i.test(t) && d.querySelector('input[type="password"], input[type="tel"], input[type="email"], input[autocomplete="username"]')) return 'login';
+    }
+    const exact = /^(登录|登入|立即登录|登录\/注册|log ?in|sign ?in|ログイン|サインイン)$/i;
+    if (noInput && q('button, a, [role="button"]').some((b) => visible(b) && exact.test((b.innerText || '').trim()))) return 'login';
+    // 用量上限：只看网站自己的提示条 / 弹出提示，不看 AI 的回答内容
+    if (q('[role="alert"], [class*="toast"], [class*="Toast"], [class*="snackbar"], [class*="limit"]').filter(visible).some((e) => !e.closest('.markdown, .prose, [class*="markdown"]') && RATE_RE.test((e.innerText || '').slice(0, 300)))) return 'rate';
+    return null;
+  }
+  const RATE_RE = /(usage|message|rate) ?limit|limit reached|too many requests|reached (your|the) limit|请求(过于|太)频繁|次数(已)?(用完|达到上限)|额度(已)?用完|上限に達し/i;
+  const BLOCK_MSG = { login: '[login] 这个网站要求重新登录（或登录已过期）。请在这个网页里登录一次，之后可以重试。', captcha: '[captcha] 这个网站弹出了人机验证。请在这个网页里手动完成验证，之后可以重试。', rate: '[rate] 这个网站提示用量已到上限或请求太频繁。请稍后再试，或这次换一家。' };
+  let curCfg = {};
+  const checkBlock = () => { const b = detectBlocker(!findInput(curCfg)); if (b) throw new Error(BLOCK_MSG[b]); };
+
   let stopRequested = false;
 
   let status = () => {};
   async function ask(text, cfg, onProgress, onSent, images) {
-    stopRequested = false;
+    stopRequested = false; curCfg = cfg || {};
     status('正在找输入框…');
-    const input = await waitFor(() => findInput(cfg), 30000);
-    if (!input) throw new Error('找不到输入框。请确认这个网站已经登录，且页面能正常聊天。');
+    checkBlock();
+    const input = await waitFor(() => { checkBlock(); return findInput(cfg); }, 30000);
+    if (!input) { const b = detectBlocker(true); throw new Error(b ? BLOCK_MSG[b] : '找不到输入框。请确认这个网站已经登录，且页面能正常聊天。'); }
 
     // 同时盯住“配置的回答选择器”和“通用规则”，哪个先出现新回答就用哪个
     const sels = [...new Set([cfg.response, GENERIC_RESPONSE].filter(Boolean))];
@@ -141,6 +167,7 @@
 
     const t0 = Date.now();
     const detect = () => {
+      checkBlock();
       for (const b of base) {
         const r = responses(cfg, b.sel);
         if (r.length > b.n) return b.sel;
@@ -182,7 +209,7 @@
   chrome.runtime.onConnect.addListener((port) => {
     if (port.name !== 'ai-roundtable') return;
     port.onMessage.addListener(async (m) => {
-      if (m.type === 'ping') return port.postMessage({ type: 'pong', hasInput: !!findInput(m.cfg || {}) });
+      if (m.type === 'ping') return port.postMessage({ type: 'pong', hasInput: !!findInput(m.cfg || {}), blocker: detectBlocker(!findInput(m.cfg || {})) });
       if (m.type === 'stop') {
         stopRequested = true;
         const b = q(m.cfg && m.cfg.stop).find(visible); if (b) b.click();
