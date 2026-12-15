@@ -193,23 +193,17 @@ function renderSettings() {
   setTimeout(() => { const el = $('#profile'); if (el) el.oninput = () => { LS.set('profile', el.value); $('#profileOut').textContent = '已保存 ✓'; scheduleDiskSave(); }; });
   $('#view').innerHTML = `
     <h2>网站设置</h2>
-    <div class="card" id="updCard">${updateCardHtml()}</div>
-    <div class="card" id="diskCard">${diskCardHtml()}</div>
     <div class="card">
-      <b>📋 我的背景档案</b> <span class="muted">（写一次，每次讨论自动告诉所有 AI，不用反复解释）</span>
-      <textarea id="profile" rows="6" style="margin-top:8px" placeholder="例如：住在日本，今年2月已申请永驻（审查中）；现在的工作是……；家庭情况……；朋友开公司，已经有网店可以交给我管理……">${esc(LS.get('profile', ''))}</textarea>
-      <div class="muted" id="profileOut">自动保存</div>
-    </div>
-    <div class="card">
-      <p style="margin-top:0"><b>勾选你有账号、平时在用的网站</b>，「AI 推荐阵容」只会从勾选的里面挑。</p>
-      <p><b>第一步：</b>在这个浏览器里登录你想用的 AI 网站（点下面的“打开”去登录，登录一次就行）。讨论时插件会在旁边的窗口里自动打开它们、输入、读取回答。</p>
+      <p style="margin-top:0;font-size:16px"><b>开始前只要做一件事：登录 3–4 个常用的 AI 网站</b></p>
+      <p>推荐 <b>Claude、ChatGPT、DeepSeek、Gemini</b>。点下面的「打开」去登录一次就行，然后勾上它。讨论时插件会自动打开它们、输入、读取回答。<br>
+      <span class="muted">标着「易掉线」的网站（比如 Dola、豆包）自动操作时常被要求重新登录，不建议用。AI 不是越多越好，3 位就够了。</span></p>
       <p class="muted" style="margin-bottom:0">提示：讨论进行时，请让 AI 窗口保持打开、不要最小化。
       网站改版可能导致自动操作失灵，这时那一步会自动切换成“复制粘贴”，讨论不会中断。
       自动操作网页可能不符合部分网站的使用条款，请适度使用，例如不要短时间内跑大量讨论。</p>
     </div>
-    <div class="sites">${Object.entries(sites).map(([k, v]) => `
+    <div class="sites">${Object.entries(sites).sort(([a], [b]) => { const top = ['claude', 'chatgpt', 'deepseek', 'gemini', 'kimi', 'perplexity']; const r = (k) => (top.includes(k) ? top.indexOf(k) : 10) + (isFlaky(k) ? 100 : 0); return r(a) - r(b); }).map(([k, v]) => `
       <div class="site" data-site="${k}">
-        <div class="row"><label style="margin:0;color:var(--text)"><input type="checkbox" style="width:auto" data-mysite="${k}" ${mySites[k] ? 'checked' : ''}> <b>${esc(v.name)}</b></label><div class="fit"><button class="small" data-open="${k}">打开</button> <button class="small" data-test="${k}">测试</button>
+        <div class="row"><label style="margin:0;color:var(--text)"><input type="checkbox" style="width:auto" data-mysite="${k}" ${mySites[k] ? 'checked' : ''}> ${avatar(k, 20)} <b>${esc(v.name)}</b>${isFlaky(k) ? ' <span class="flk">易掉线</span>' : ''}</label><div class="fit"><button class="small" data-open="${k}">打开</button> <button class="small" data-test="${k}">测试</button>
           ${v.custom ? `<button class="small danger" data-delsite="${k}">删除</button>` : ''}</div></div>
         <div class="muted" style="overflow-wrap:anywhere">${esc(v.url)}</div><div class="muted" data-testout="${k}" style="white-space:pre-wrap"></div>
         <details style="margin-top:6px"><summary class="muted">高级：页面元素选择器</summary>
@@ -227,7 +221,16 @@ function renderSettings() {
         <button class="fit" id="csAdd">添加</button>
       </div>
       <div class="muted" style="margin-top:6px">添加后插件会用通用规则去找输入框和发送按钮。读取回答通常需要在“高级”里填上“回答”的 CSS 选择器；不会填也没关系，失灵时会自动切换成复制粘贴。</div>
-    </div>`;
+    </div>
+    <h3 style="margin:22px 0 10px">可选设置 <span class="muted" style="font-weight:400;font-size:13px">（以后再设也可以）</span></h3>
+    <div class="card" id="updCard">${updateCardHtml()}</div>
+    <div class="card" id="diskCard">${diskCardHtml()}</div>
+    <div class="card">
+      <b>📋 我的背景档案</b> <span class="muted">（写一次，每次讨论自动告诉所有 AI，不用反复解释）</span>
+      <textarea id="profile" rows="6" style="margin-top:8px" placeholder="例如：住在日本，今年2月已申请永驻（审查中）；现在的工作是……；家庭情况……；朋友开公司，已经有网店可以交给我管理……">${esc(LS.get('profile', ''))}</textarea>
+      <div class="muted" id="profileOut">自动保存</div>
+    </div>
+`;
 }
 document.addEventListener('click', async (e) => {
   const t = e.target.closest('[data-test],[data-open],[data-delsite],[data-savesel],[data-resetsel],#csAdd,[data-goto-settings]');
@@ -367,8 +370,54 @@ async function askWeb(siteKey, key, text, onProgress, fresh, onStatus = () => {}
 // ===== 检查网站是否就绪：只打开网页看有没有聊天输入框，不发任何消息 =====
 var siteStatus = LS.get('siteStatus', {});
 function dot(k) { const st = siteStatus[k]; return !st || Date.now() - st.at > 12 * 3600000 ? '⚪' : st.ok ? '🟢' : '🔴'; }
+// 圆形头像：品牌色 + 首字
+function avatar(k, size = 28, label) {
+  const site = getSite(k); const nm = label || (site ? site.name : k) || '?';
+  const c = (typeof AI_HUE !== 'undefined' && AI_HUE[k]) || '#8a8780';
+  const ch = /^[A-Za-z]/.test(nm) ? nm[0].toUpperCase() : nm[0];
+  return `<span class="av" style="--av:${c};width:${size}px;height:${size}px;font-size:${Math.round(size * 0.46)}px">${esc(ch)}</span>`;
+}
+// ===== AI 能力图鉴：每家 AI 的优势、劣势和适合场景 =====
+function openAiMap(o = {}) {
+  const sites = allSites(); let sortBy = 'all'; let cur = o.current || [];
+  const recSet = new Set(((o.rec && o.rec.picks) || []).map((c) => c.k));
+  const ov = document.createElement('div'); ov.className = 'mapov'; document.body.appendChild(ov);
+  const keys = Object.keys(AI_PROFILES).filter((k) => sites[k]);
+  const total = (k) => Object.values(AI_PROFILES[k].s).reduce((a, b) => a + b, 0);
+  const draw = () => {
+    const list = [...keys].sort((a, b) => (recSet.has(b) - recSet.has(a)) * 100 + (isFlaky(a) - isFlaky(b)) * 50 + (sortBy === 'all' ? total(b) - total(a) : AI_PROFILES[b].s[sortBy] - AI_PROFILES[a].s[sortBy]));
+    ov.innerHTML = `<div class="mapp" role="dialog" aria-label="AI 能力图鉴">
+      <div class="map-h"><div><div class="map-k">AI ROUNDTABLE · 能力图鉴</div><h2>每家 AI 擅长什么、短板在哪</h2>
+        <div class="map-sub">按能力排序，挑出互补的 2–4 位就够了。${o.rec && o.rec.picks.length ? `这次问题推荐：<b>${o.rec.picks.map((c) => esc(sites[c.k].name)).join('、')}</b>` : ''}</div></div>
+        <button class="map-x" data-close title="关闭">✕</button></div>
+      <div class="map-f"><span>排序</span>${[{ k: 'all', n: '综合' }, ...AI_DIMS].map((d) => `<button class="${sortBy === d.k ? 'on' : ''}" data-sort="${d.k}">${d.n}</button>`).join('')}
+        <span class="map-lg">${Object.entries(AI_TYPES).filter(([t]) => keys.some((k) => AI_PROFILES[k].type === t)).map(([, t]) => `<i style="--tc:${t.c}">${t.n}</i>`).join('')}</span></div>
+      <div class="map-g">${list.map((k) => { const pf = AI_PROFILES[k]; const ty = AI_TYPES[pf.type]; const on = cur.includes(k); const fl = isFlaky(k);
+        return `<div class="mc ${recSet.has(k) ? 'rec-on' : ''} ${fl ? 'flaky' : ''}">
+          <div class="mc-h">${avatar(k, 40)}<div class="mc-t"><b>${esc(sites[k].name)}</b><span class="ty" style="--tc:${ty.c}">${ty.n}</span>${recSet.has(k) ? '<span class="rb">✦ 本次推荐</span>' : ''}</div></div>
+          <div class="mc-tag">${esc(pf.tag)}</div>
+          <div class="bars">${AI_DIMS.map((d) => `<div class="bar ${sortBy === d.k ? 'hl' : ''}"><span>${d.n}</span><div><i style="width:${pf.s[d.k] * 20}%"></i></div></div>`).join('')}</div>
+          <div class="pc"><div><div class="pc-l good">优势</div>${pf.pros.map((x) => `<div class="li">${esc(x)}</div>`).join('')}</div>
+            <div><div class="pc-l bad">短板</div>${pf.cons.map((x) => `<div class="li">${esc(x)}</div>`).join('')}</div></div>
+          <div class="best"><span>最适合</span>${esc(pf.best)}</div>
+          <div class="mc-f">${o.toggle ? `<button class="${on ? 'in' : ''}" data-tog="${k}">${on ? '✓ 已在讨论中' : '＋ 请它参加'}</button>` : ''}
+            <button class="ghost ${fl ? 'warnb' : ''}" data-flaky="${k}" title="容易掉线、要反复登录的网站不会被自动推荐">${fl ? (LS.get('flakyWhy', {})[k] ? '⚠️ 曾要求重新登录 · 不推荐' : '⚠️ 易掉线 · 不推荐') : '总要重新登录？别推荐它'}</button></div>
+        </div>`; }).join('')}</div>
+      <div class="map-foot">评分是各家网页版的大致倾向（2026 年底），各家更新很快，仅供挑选参考。</div></div>`;
+  };
+  draw();
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  ov.addEventListener('click', (e) => {
+    if (e.target === ov || e.target.closest('[data-close]')) return close();
+    const so = e.target.closest('[data-sort]'); if (so) { sortBy = so.dataset.sort; const y = ov.querySelector('.map-g').scrollTop; draw(); ov.querySelector('.map-g').scrollTop = y; return; }
+    const tg = e.target.closest('[data-tog]'); if (tg && o.toggle) { cur = o.toggle(tg.dataset.tog) || cur; draw(); return; }
+    const fk = e.target.closest('[data-flaky]'); if (fk) { const k = fk.dataset.flaky; const lf = LS.get('flakySites', {}); lf[k] = !isFlaky(k); LS.set('flakySites', lf); if (!lf[k]) { const w = LS.get('flakyWhy', {}); delete w[k]; LS.set('flakyWhy', w); delete siteFails[k]; LS.set('siteFails', siteFails); } draw(); if (o.onFlaky) o.onFlaky(); }
+  });
+}
 async function checkSite(k) {
-  const site = getSite(k); const key = 'check|' + k; let ok = false;
+  const site = getSite(k); const key = 'check|' + k; let ok = false; let why = '';
   try {
     const st = await ensureTab(key, site, true);
     try { await chrome.tabs.update(st.tabId, { active: true }); } catch {}
@@ -379,13 +428,13 @@ async function checkSite(k) {
       const timer = setTimeout(() => done(false), 12000);
       port.onMessage.addListener((m) => {
         if (m.type !== 'pong') return;
-        if (m.hasInput) done(true); else if (++n < 6) setTimeout(() => { try { port.postMessage({ type: 'ping', cfg: site }); } catch { done(false); } }, 1200); else done(false);
+        if (m.blocker) { why = m.blocker; done(false); } else if (m.hasInput) done(true); else if (++n < 6) setTimeout(() => { try { port.postMessage({ type: 'ping', cfg: site }); } catch { done(false); } }, 1200); else done(false);
       });
       port.onDisconnect.addListener(() => done(false));
       port.postMessage({ type: 'ping', cfg: site });
     });
   } catch { ok = false; }
-  siteStatus[k] = { ok, at: Date.now() }; LS.set('siteStatus', siteStatus);
+  siteStatus[k] = { ok, at: Date.now(), why: ok ? '' : why || 'noinput' }; LS.set('siteStatus', siteStatus);
   // 就绪的网页关掉；没就绪的留着，方便你直接登录
   if (ok && webTabs[key]) { chrome.tabs.remove(webTabs[key].tabId).catch(() => {}); delete webTabs[key]; }
   return ok;
@@ -400,7 +449,8 @@ async function runCheck(keys, out, after) {
   try {
     for (const k of keys) { out.textContent = `正在检查 ${sites[k].name}…（只是打开网页看一眼，不会发消息）`; await checkSite(k); if (after) after(); }
     const bad = keys.filter((k) => !siteStatus[k].ok);
-    out.innerHTML = keys.map((k) => `${dot(k)} ${esc(sites[k].name)}`).join('　') + (bad.length ? `<div class="warn">🔴 的没找到聊天输入框，多半是还没登录。它的网页已经在右边窗口打开，登录好以后再点一次检查。</div>` : '<div>都就绪了，可以开始。</div>');
+    const WHY = { login: '要重新登录', captcha: '要做人机验证', noinput: '没找到聊天输入框（多半是还没登录）' };
+    out.innerHTML = keys.map((k) => `${dot(k)} ${esc(sites[k].name)}${!siteStatus[k].ok ? `<span class="warn">（${WHY[siteStatus[k].why] || WHY.noinput}）</span>` : ''}`).join('　') + (bad.length ? `<div class="warn">没就绪的网页已经在右边窗口打开，处理好以后再点一次检查。</div>` : '<div>都就绪了，可以开始。</div>');
   } finally { checking = false; }
 }
 
@@ -458,6 +508,7 @@ var EXTRA = {
 var openMsgs = new Set();
 var noFold = LS.get('noFold', false);
 var reportOnly = {};
+var composerOpen = {};
 // 已经结束的轮次（后面又开了新一轮，或裁判已经总结）里的发言默认折叠成一句话
 function foldLimit(s) {
   let lim = 0;
@@ -506,8 +557,10 @@ document.addEventListener('click', async (e) => {
 function msgHtml(m, i) {
   if (m.kind === 'round') return `<div class="round" id="m-${i}">—— ${esc(m.content)} ——</div>`;
   const ex = EXTRA[m.kind];
-  const cls = m.kind === 'user' ? 'user' : m.kind === 'judge' ? 'judge' : m.kind === 'factcheck' ? 'fact' : ex ? ex[1] : '';
-  const who = m.kind === 'user' ? '🙋 你' : m.kind === 'judge' ? '⚖️ 裁判总结' : m.kind === 'factcheck' ? '🔎 事实核查' : ex ? ex[0] : esc(m.name);
+  const cls = m.kind === 'user' ? 'user' : m.kind === 'judge' ? 'judge' : m.kind === 'factcheck' ? 'fact' : ex ? ex[1] : m.kind === 'ai' ? 'ai' : '';
+  const who0 = m.kind === 'user' ? '你' : m.kind === 'judge' ? '⚖️ 结论报告' : m.kind === 'factcheck' ? '🔎 事实核查' : ex ? ex[0] : esc(m.name);
+  const ss = current(); const src = m.kind === 'ai' && ss ? (ss.config.participants.find((p) => p.name === m.name) || {}).source : '';
+  const who = (m.kind === 'ai' ? avatar(src || '', 30, m.name) : m.kind === 'user' ? '<span class="av av-u">你</span>' : '') + `<span class="nm">${who0}</span>`;
   const meta = [m.roleName, m.modelLabel].filter(Boolean).map(esc).join(' · ');
   let body;
   if (m.manual) {
@@ -521,7 +574,8 @@ function msgHtml(m, i) {
       <div class="row"><div class="fit"><button class="primary small" data-submit="1" data-idx="${i}">提交回答</button>
         <button class="small" data-skip="1" data-idx="${i}">跳过这一位</button></div></div></div>`;
   } else {
-    body = `<div class="body ${m.streaming ? 'cursor' : ''}">${m.kind === 'user' ? esc(m.content).replace(/\n/g, '<br>') : tagify(md(m.content || (m.streaming ? (m.status || '准备中…') : '')))}</div>`;
+    const shown = m.kind === 'judge' && !m.streaming ? (m.content || '').replace(/^.*【一句话结论】.*\n?/m, '') : m.content;
+    body = `<div class="body ${m.streaming ? 'cursor' : ''}">${m.kind === 'user' ? esc(m.content).replace(/\n/g, '<br>') : tagify(md(shown || (m.streaming ? (m.status || '准备中…') : '')))}</div>`;
     const s = current();
     if (m.kind === 'ai' && !m.streaming && !m.error && !noFold && s && i < foldLimit(s) && (m.content || '').length > 160) {
       body = `<details class="fold" data-fold="${i}" ${openMsgs.has(s.id + ':' + i) ? 'open' : ''}><summary><span class="sum">${esc(oneLine(m.content))}</span><span class="more"></span></summary>${body}</details>`;
@@ -534,7 +588,7 @@ function msgHtml(m, i) {
   }
   const cp = !m.manual && !m.streaming && m.content && m.kind !== 'user' ? `<button class="cp" data-cp="${i}" title="复制这段文字">复制</button>` : '';
   return `<div class="msg ${cls} ${m.error ? 'error' : ''}" id="m-${i}" style="${m.color ? '--c:' + m.color : ''}">
-    <div class="who">${who}<span class="meta">${meta}</span>${cp}</div>${body}${questionsHtml(m, i)}${actsHtml(m, i)}</div>`;
+    <div class="who">${who}${m.kind === 'ai' && m.roleName ? `<span class="role">${esc(m.roleName)}</span>` : ''}<span class="meta">${m.kind === 'ai' ? esc(m.modelLabel || '') : meta}</span>${cp}</div>${body}${questionsHtml(m, i)}${actsHtml(m, i)}</div>`;
 }
 // 每条发言下面的小按钮：重新回答 / 换一家 / 只追问它 / 通俗版 / 日语版
 function actsHtml(m, i) {
@@ -681,8 +735,9 @@ function renderNewDebate() {
   const last = LS.get('lastDebate', null);
   const validSrc = (x) => x === 'manual' || !!sites[x];
   let parts = (last?.participants || []).filter((p) => validSrc(p.source));
+  if (parts.some((p) => !isFlaky(p.source))) parts = parts.filter((p) => !isFlaky(p.source));
   if (!parts.length) {
-    parts = ['dola', 'chatgpt', 'deepseek'].map((k, i) => ({ source: k, name: sites[k].name, roleName: ROLES[i].name, rolePrompt: ROLES[i].prompt }));
+    parts = ['claude', 'chatgpt', 'deepseek'].map((k, i) => ({ source: k, name: sites[k].name, roleName: ROLES[i].name, rolePrompt: ROLES[i].prompt }));
   }
   const judge = last?.judgeSource && (last.judgeSource === 'none' || validSrc(last.judgeSource)) ? last.judgeSource : 'claude';
   const roleOpts = (sel) => ROLES.map((r) => `<option ${r.name === sel ? 'selected' : ''}>${r.name}</option>`).join('') + `<option ${ROLES.some((r) => r.name === sel) ? '' : 'selected'}>自定义</option>`;
@@ -698,7 +753,7 @@ function renderNewDebate() {
   $('#view').innerHTML = `
     <div id="nd" class="${LS.get('simpleMode', true) ? 'simple' : ''}">
     <div class="row" style="align-items:center"><h2>新的圆桌讨论</h2><button class="fit small" id="modeTgl"></button></div>
-    ${sessions.length ? '' : '<div class="card muted">第一次用？先去 <a href="#" data-goto-settings>网站设置</a> 在这个浏览器里登录要用的 AI 网站。</div>'}
+    ${sessions.length || Object.values(siteStatus).some((x) => x.ok) ? '' : '<div class="card muted">第一次用？先去 <a href="#" data-goto-settings>网站设置</a> 在这个浏览器里登录要用的 AI 网站。</div>'}
     <div class="card">
       <div class="seg simple-only" id="kindSeg"><button data-kind="decide">🧭 讨论问题</button><button data-kind="edit">✍️ 一起改稿</button></div>
       <div class="row adv-only"><div><label>从模板开始（可选）</label><select id="tpl"><option value="">— 不用模板 —</option>${TEMPLATES.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join('')}</select></div></div>
@@ -709,14 +764,15 @@ function renderNewDebate() {
       <textarea id="q" rows="5" placeholder="例如：我在考虑辞职创业做独立开发，目前存款够生活 18 个月……该不该现在辞职？">${esc(last?.questionDraft || '')}</textarea>
       <div class="adv-only">${favHtml('q')}</div>
       <div class="simple-only">
-        <label>请谁来讨论 <span class="muted">（点一下选中或取消）</span></label>
-        <div class="aics" id="aics"></div>
-        <div class="row" style="margin-top:10px;align-items:center;justify-content:flex-start;gap:8px 18px;flex-wrap:wrap">
-          <div class="fit">🎤 主持 <select id="hostS" style="width:auto"></select></div>
-          <div class="fit">⚖️ 最后总结 <select id="judgeS" style="width:auto"></select></div>
-          <div class="fit muted" id="lineup"></div>
-        </div>
-        <div class="tools"><button class="small" id="tMat">📎 加资料、文件、图片</button><button class="small" id="tOld">🔗 接着以前的对话</button></div>
+        <div id="rec" class="rec"></div>
+        <div id="aicWrap"><label>请谁来讨论 <span class="muted">（点一下选中或取消）</span></label>
+        <div class="aics" id="aics"></div></div>
+        <div class="tools"><button class="small" id="tMat">📎 加资料、文件、图片</button><button class="small" id="tOld">🔗 接着以前的对话</button>
+          <details class="flowset"><summary class="small">⚙️ 主持和裁判 <span class="muted" id="lineup"></span></summary>
+          <div class="row" style="margin-top:8px;align-items:center;justify-content:flex-start;gap:8px 18px;flex-wrap:wrap">
+            <div class="fit">🎤 主持 <select id="hostS" style="width:auto"></select></div>
+            <div class="fit">⚖️ 最后总结 <select id="judgeS" style="width:auto"></select></div>
+          </div><div class="muted" style="margin-top:4px">一般不用改。裁判最好选一个不参加讨论的 AI，总结更客观。</div></details></div>
       </div>
       <details id="oldBox" style="margin-top:10px"><summary>🔗 接着以前和 AI 聊过的对话 <span class="muted">（AI 会记得那个对话里学过的内容）</span></summary>
         <textarea id="oldUrls" rows="3" style="margin-top:8px" placeholder="打开以前的那个对话，复制浏览器地址栏的网址，贴到这里。可以贴好几个，一行一个。圆桌会自己认出是哪个 AI，没贴的 AI 就开新对话。"></textarea>
@@ -776,57 +832,104 @@ function renderNewDebate() {
         <select class="fit" id="fact" style="width:220px"><option value="none">不核查</option>${sourceOptions(last?.factSource && last.factSource !== 'none' ? last.factSource : '')}</select></div>
     </div></details>
     <div class="row" style="align-items:center;justify-content:flex-start"><button class="primary fit" id="start" style="padding:10px 24px">开始讨论</button>
-      <button class="fit" id="chk" title="依次打开这次要用的 AI 网页，看能不能找到聊天输入框。不会发任何消息。">🔍 先检查这几位是否就绪</button><div class="muted" id="chkOut"></div></div></div>`;
+      <button class="fit linkbtn" id="chk" title="依次打开这次要用的 AI 网页，看是否已登录、能不能聊天。不会发任何消息。">🔍 先检查是否都已登录</button><div class="muted" id="chkOut"></div></div></div>`;
 
   const box = $('#parts');
-  const CORE = ['claude', 'chatgpt', 'dola', 'gemini', 'deepseek', 'copilot', 'kimi'].filter((k) => sites[k]);
+  const CORE = ['claude', 'chatgpt', 'gemini', 'deepseek', 'kimi', 'perplexity'].filter((k) => sites[k]);
   const rowSrc = (r) => r.querySelector('[data-p=source]').value;
   const lineup = () => {
     const rows = [...box.children]; const srcs = rows.map(rowSrc);
     const shown = [...new Set([...CORE, ...srcs])];
-    $('#aics').innerHTML = shown.map((k) => { const on = srcs.includes(k); const nm = k === 'manual' ? '手动复制粘贴' : sites[k].name; return `<button class="aic ${on ? 'on' : ''}" data-aic="${k}" title="${on ? '点一下：这次不请它' : '点一下：请它参加'}">${k === 'manual' ? '✋' : dot(k)} ${esc(nm)}${pinned[k] ? ' 📌' : ''}${on ? ' ✓' : ''}</button>`; }).join('') +
+    $('#aics').innerHTML = shown.map((k) => { const on = srcs.includes(k); const nm = k === 'manual' ? '手动复制粘贴' : sites[k].name; return `<button class="aic ${on ? 'on' : ''}" data-aic="${k}" title="${on ? '点一下：这次不请它' : '点一下：请它参加'}${isFlaky(k) ? '\n⚠️ 这个网站自动操作时容易掉线、要重新登录，默认不推荐' : ''}">${k === 'manual' ? '✋' : avatar(k, 20)} ${esc(nm)}${isFlaky(k) ? ' <span class="flk">易掉线</span>' : ''}${pinned[k] ? ' 📌' : ''}${on ? ' ✓' : ''}</button>`; }).join('') +
       `<select id="aicMore" class="aic" style="width:auto"><option value="">＋ 更多 AI…</option>${keys.filter((k) => !shown.includes(k)).map((k) => `<option value="${k}">${esc(sites[k].name)}</option>`).join('')}${shown.includes('manual') ? '' : '<option value="manual">手动复制粘贴（任何 AI）</option>'}</select>`;
     const host = rows.find((r) => r.querySelector('[data-p=roleName]').value === '主持人');
     $('#hostS').innerHTML = `<option value="">不设主持人</option>` + rows.map((r, i) => `<option value="${i}" ${r === host ? 'selected' : ''}>${esc(r.querySelector('[data-p=name]').value)}</option>`).join('');
     $('#judgeS').innerHTML = $('#judge').innerHTML; $('#judgeS').value = $('#judge').value;
-    $('#lineup').textContent = $('#untilDone').checked ? `讨论到有结论为止，最多 ${$('#rounds').value} 轮` : `讨论 ${$('#rounds').value} 轮`;
+    const hostRow = rows.find((r) => r.querySelector('[data-p=roleName]').value === '主持人'); const jv = $('#judge').value;
+    $('#lineup').textContent = `· ${hostRow ? hostRow.querySelector('[data-p=name]').value + ' 主持 · ' : ''}${jv === 'none' ? '不要裁判' : (jv === 'manual' ? '手动' : (sites[jv] || {}).name) + ' 总结'} · ${$('#untilDone').checked && Number($('#rounds').value) > 2 ? '最多 ' : ''}${$('#rounds').value} 轮`;
     $('#kindSeg').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.kind === $('#kind').value));
   };
   const setRole = (row, name) => { const r = roleOf(name); row.querySelector('[data-p=roleName]').value = r.name; row.querySelector('[data-p=rolePrompt]').value = r.prompt; };
   const freeRole = () => { const used = new Set([...box.children].map((r) => r.querySelector('[data-p=roleName]').value)); return (['提案者', '反方辩手', '务实派', '创新派', '用户代言人', '风险官', '数据分析师', '算账的'].find((n) => !used.has(n))) || '自由发言'; };
   $('#aics').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-aic]'); if (!b) return; const k = b.dataset.aic;
+    const b = e.target.closest('[data-aic]'); if (!b) return; const k = b.dataset.aic; autoPick = false;
     const mine = [...box.children].filter((r) => rowSrc(r) === k);
     if (mine.length) { if (box.children.length - mine.length < 1) return alert('至少要留一位。'); mine.forEach((r) => r.remove()); }
     else { const r = roleOf(freeRole()); box.insertAdjacentHTML('beforeend', partRow({ source: k, name: k === 'manual' ? '手动' : sites[k].name, roleName: r.name, rolePrompt: r.prompt })); }
     lineup();
   });
   $('#aics').addEventListener('change', (e) => {
-    if (e.target.id !== 'aicMore' || !e.target.value) return; const k = e.target.value; const r = roleOf(freeRole());
+    if (e.target.id !== 'aicMore' || !e.target.value) return; const k = e.target.value; const r = roleOf(freeRole()); autoPick = false;
     box.insertAdjacentHTML('beforeend', partRow({ source: k, name: k === 'manual' ? '手动' : sites[k].name, roleName: r.name, rolePrompt: r.prompt })); lineup();
   });
   $('#hostS').onchange = () => {
+    autoPick = false;
     const rows = [...box.children];
     rows.forEach((r) => { if (r.querySelector('[data-p=roleName]').value === '主持人') setRole(r, '自由发言'); });
     const v = $('#hostS').value; if (v !== '') { const r = rows[Number(v)]; setRole(r, '主持人'); box.insertBefore(r, box.firstChild); }
     rows.forEach((r) => { if (r.querySelector('[data-p=roleName]').value === '自由发言') setRole(r, freeRole()); });
     lineup();
   };
-  $('#judgeS').onchange = () => { $('#judge').value = $('#judgeS').value; $('#judge').dispatchEvent(new Event('change', { bubbles: true })); };
+  $('#judgeS').onchange = () => { autoPick = false; $('#judge').value = $('#judgeS').value; $('#judge').dispatchEvent(new Event('change', { bubbles: true })); };
   $('#kindSeg').onclick = (e) => { const b = e.target.closest('[data-kind]'); if (!b) return; $('#kind').value = b.dataset.kind; $('#kind').dispatchEvent(new Event('change')); lineup(); };
   for (const [btn, det] of [['#tMat', '#matBox'], ['#tOld', '#oldBox']]) $(btn).onclick = () => { const d = $(det); d.open = !d.open; if (d.open) d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   new MutationObserver(() => lineup()).observe(box, { childList: true });
+  // ===== 智能推荐：根据问题自动挑最合适的几位（默认 3 位，排除容易掉线的网站） =====
+  let autoPick = true; let rec = null; let recTimer = null; let chipsOpen = false;
+  // 只从你勾选过「平时在用」的网站里挑（没勾过就从全部里挑），并排除易掉线的
+  const recAvail = () => { const ok = keys.filter((k) => AI_PROFILES[k] && !isFlaky(k)); const mine = ok.filter((k) => mySites[k]); return mine.length >= 3 ? mine : ok; };
+  const computeRec = () => {
+    const q = $('#q').value.trim(); if (q.length < 6) return null;
+    const extra = ($('#kind').value === 'edit' ? '改稿 ' : '') + ($('#draft').value || '');
+    return recommendAIs(q + '\n' + extra, $('#mat').value, recAvail(), { status: siteStatus, prefer: Object.keys(mySites).length ? Object.keys(mySites) : CORE, n: 3 });
+  };
+  const applyRec = (r) => {
+    if (!r || !r.picks.length) return;
+    const old = [...box.children]; box.innerHTML = '';
+    for (const c of r.picks) {
+      const keep = old.find((row) => rowSrc(row) === c.k);
+      if (keep) box.appendChild(keep); else box.insertAdjacentHTML('beforeend', partRow({ source: c.k, name: sites[c.k].name, roleName: '自由发言', rolePrompt: '' }));
+    }
+    const order = ['提案者', '反方辩手', '务实派', '风险官'];
+    [...box.children].forEach((row, i) => setRole(row, order[i] || '自由发言'));
+    if (r.judge && validSrc(r.judge)) $('#judge').value = r.judge;
+    // 推荐的流程：3 位同时独立作答 → 主持整理争议点 → 同时质疑并修正立场 → 不参与讨论的裁判总结
+    $('#rounds').value = 2; $('#direct').checked = false; $('#indep').checked = true; $('#parallel').checked = true;
+    $('#fact').value = r.fact && validSrc(r.fact) ? r.fact : 'none';
+    lineup();
+  };
+  const recUi = () => {
+    const el = $('#rec'); if (!el) return;
+    if (!rec) { el.innerHTML = `<div class="rec-idle"><span class="spark">✦</span> 写下问题后，会按问题类型自动挑出最合适的 3 位 AI<button class="rec-link" data-map>AI 能力图鉴 →</button></div>`; $('#aicWrap').hidden = false; return; }
+    const cur = new Set([...box.children].map(rowSrc));
+    const same = rec.picks.length === cur.size && rec.picks.every((c) => cur.has(c.k));
+    el.innerHTML = `<div class="rec-card">
+      <div class="rec-h"><span class="spark">✦</span><b>智能推荐</b>${rec.topics.length ? `<span class="rec-tp">${rec.topics.map((t) => `<i>${esc(t)}</i>`).join('')}</span>` : '<span class="rec-tp"><i>通用问题</i></span>'}<button class="rec-link" data-map>AI 能力图鉴 →</button></div>
+      <div class="rec-ps">${rec.picks.map((c) => `<div class="rec-p">${avatar(c.k, 34)}<div><b>${esc(sites[c.k].name)}</b><small>${esc(c.why.length ? '擅长' + c.why.join('、') : AI_PROFILES[c.k].tag)}</small></div></div>`).join('')}
+        ${rec.judge && !rec.picks.some((c) => c.k === rec.judge) ? `<div class="rec-p rec-j">${avatar(rec.judge, 34)}<div><b>${esc(sites[rec.judge].name)}</b><em>裁判</em><small>不参与讨论，最后客观总结</small></div></div>` : ''}</div>
+      <div class="rec-f">${same ? `<span>✓ 已按推荐选好 · 讨论 2 轮${rec.fact ? ` · ${esc(sites[rec.fact].name)} 核查事实` : ''}</span>` : `<span>你改过人选。</span><button class="rec-go" data-recgo>按推荐重新选</button>`}<button class="rec-link" data-swap style="margin-left:auto">${chipsOpen ? '收起 ▴' : '自己换人 ▾'}</button></div></div>`;
+    $('#aicWrap').hidden = !chipsOpen;
+  };
+  const refreshRec = () => { rec = computeRec(); if (rec && autoPick) applyRec(rec); recUi(); };
+  $('#q').addEventListener('input', () => { clearTimeout(recTimer); recTimer = setTimeout(refreshRec, 500); });
+  $('#mat').addEventListener('change', refreshRec);
+  $('#rec').addEventListener('click', (e) => {
+    if (e.target.closest('[data-map]')) return openAiMap({ rec, current: [...box.children].map(rowSrc), toggle: (k) => { $(`[data-aic="${k}"]`) ? $(`[data-aic="${k}"]`).click() : (autoPick = false, box.insertAdjacentHTML('beforeend', partRow({ source: k, name: sites[k].name, roleName: freeRole(), rolePrompt: roleOf(freeRole()).prompt })), lineup()); recUi(); return [...box.children].map(rowSrc); } });
+    if (e.target.closest('[data-recgo]')) { autoPick = true; applyRec(rec); recUi(); }
+    if (e.target.closest('[data-swap]')) { chipsOpen = !chipsOpen; recUi(); }
+  });
+  new MutationObserver(() => recUi()).observe(box, { childList: true });
   const modeUi = () => { const sm = $('#nd').classList.contains('simple'); $('#modeTgl').textContent = sm ? '⚙️ 完整设置' : '✨ 回到简单模式'; lineup(); };
   $('#modeTgl').onclick = () => { const sm = $('#nd').classList.toggle('simple'); LS.set('simpleMode', sm); modeUi(); };
   modeUi();
   // 这次要做什么：做决定 / 一起改稿
   const kindUi = () => { const ed = $('#kind').value === 'edit'; $('#draftBox').style.display = ed ? '' : 'none'; $('#qLabel').textContent = ed ? '修改要求（用途、给谁看、想要的风格、不能改的地方）' : '想讨论什么？（背景和限制写得越具体，讨论越有用）'; $('#q').placeholder = ed ? '例如：这是给 Seedance 用的 15 秒打斗镜头提示词，请按官方写法改得更稳定，角色设定不要动。' : '例如：我在考虑辞职创业做独立开发，目前存款够生活 18 个月……该不该现在辞职？'; };
-  $('#kind').onchange = kindUi; kindUi();
+  $('#kind').onchange = () => { kindUi(); refreshRec(); }; kindUi(); rec = computeRec(); recUi();
   // 常用阵容
   const luUi = () => { $('#lu').innerHTML = `<option value="">— 选一个常用阵容 —</option>${BUILTIN_LU.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}${lineups.map((x) => `<option value="${x.id}">${esc(x.name)}（${x.participants.length} 位）</option>`).join('')}<option value="__save">💾 把现在的阵容存下来…</option>${lineups.length ? '<option value="__del">🗑 删除一个阵容…</option>' : ''}`; };
   luUi();
   $('#lu').onchange = () => {
-    const v = $('#lu').value;
+    const v = $('#lu').value; autoPick = false;
     if (v === '__save') {
       const name = (prompt('给这个阵容起个名字（比如：Seedance 四人组）') || '').trim(); luUi(); if (!name) return;
       const ps = [...box.children].map((row) => { const g = (f) => row.querySelector(`[data-p=${f}]`).value.trim(); return { source: g('source'), name: g('name'), roleName: g('roleName'), rolePrompt: g('rolePrompt'), chatUrl: g('chatUrl'), askFirst: row.querySelector('[data-p=askFirst]').checked }; });
@@ -914,6 +1017,7 @@ function renderNewDebate() {
     matInfo();
   });
   const applyAdvice = (adv) => {
+    autoPick = false;
     const list = (adv.participants || []).filter((x) => x && validSrc(x.site)).slice(0, 6);
     if (list.length) {
       box.innerHTML = '';
@@ -1312,7 +1416,7 @@ function turnInstr(round, isLast, independent, s) {
   const first = '请按这个结构简短作答：①我推荐的方案 ②核心理由（标明事实/假设/判断）③最大的风险 ④还不确定、需要确认的信息 ⑤把握度（0-100%）。';
   if (round === 1 && independent) return '这是第一轮（独立判断），你看不到其他人这一轮的发言。' + first;
   if (round === 1) return '这是第一轮。' + first + '如果前面已有人发言，可以直接回应。';
-  if (isLast) return '这是最后一轮（修正立场）。请重新判断：保持原立场、部分接受还是完全改变？说明是哪条证据起了作用。然后给出最终建议、把握度（0-100%），以及“出现什么情况我会改变这个建议”。';
+  if (isLast) return '这是最后一轮（质疑 + 修正立场）。先用一两句指出其他人方案里最站不住的一点，并回应别人对你的最强质疑。然后重新判断：保持原立场、部分接受还是完全改变？说明是哪条证据起了作用。然后给出最终建议、把握度（0-100%），以及“出现什么情况我会改变这个建议”。';
   return '这一轮是交叉质疑。如果主持人列出了争议点清单，优先回应其中未解决的争议，已有共识的不要再重复。请找出其他方案里最值得质疑的一点并说明理由；再回答：如果对方是对的，你的方案要怎么改？';
 }
 
@@ -1365,11 +1469,22 @@ async function speak(s, p, round, isLast, snapshot, instrOverride, o) {
   }
 }
 
+// 记录网站失败：遇到登录/验证就本场不再自动操作它；24 小时内失败 2 次，或要求重新登录，就自动标为易掉线
+var siteFails = LS.get('siteFails', {});
+function noteSiteFail(k, err) {
+  const code = (String(err).match(/^\[(\w+)\]/) || [])[1] || 'other';
+  if (/网页被关闭|已停止|手动接管/.test(err)) return false;
+  if (running && (code === 'login' || code === 'captcha')) (running.dead || (running.dead = new Set())).add(k);
+  const now = Date.now(); const f = (siteFails[k] || []).filter((t) => now - t < 86400000); f.push(now); siteFails[k] = f; LS.set('siteFails', siteFails);
+  if ((code === 'login' || f.length >= 2) && !isFlaky(k)) { const lf = LS.get('flakySites', {}); lf[k] = true; LS.set('flakySites', lf); const why = LS.get('flakyWhy', {}); why[k] = { code, at: now }; LS.set('flakyWhy', why); return true; }
+  return false;
+}
 async function getAnswer(s, idx, source, tabKey, webPromptFn, manualPrompt, fullPrompt, fresh, o = {}) {
   const sent = o.onSent || (() => {});
   const msg = s.messages[idx];
   let note = '';
-  if (source !== 'manual') {
+  if (source !== 'manual' && running && running.dead && running.dead.has(source)) note = `${sourceLabel(source)} 这场讨论里已经出现过要登录或验证的情况，为了不被网站风控，后面改成复制粘贴。`;
+  else if (source !== 'manual') {
     msg.streaming = true; updateMsgDom(s.id, idx);
     let prompt = '';
     if (running && !o.par) running.cur = { who: msg.kind === 'ai' ? `${msg.name} 发言` : `${sourceLabel(source)} ${{ judge: '写裁判总结', factcheck: '做事实核查', disputes: '整理争议点' }[msg.kind] || '分析'}`, tabKey, t0: Date.now(), last: Date.now() };
@@ -1379,12 +1494,14 @@ async function getAnswer(s, idx, source, tabKey, webPromptFn, manualPrompt, full
       msg.status = '';
       if (running && !o.par) running.cur = null;
       msg.streaming = false; updateMsgDom(s.id, idx); saveSessions();
+      if (siteFails[source]) { delete siteFails[source]; LS.set('siteFails', siteFails); }
       return;
     } catch (e) {
+      const auto = noteSiteFail(source, e.message);
       msg.streaming = false; msg.status = '';
       if (running && !o.par) running.cur = null;
       if (running?.stop) { msg.error = true; msg.content = '（已停止）'; updateMsgDom(s.id, idx); return; }
-      note = `${sourceLabel(source)} 自动操作失败：${e.message} 已切换成复制粘贴，你可以手动发给它（或别的 AI）。${s.config.imgNames && s.config.imgNames.length ? '这场讨论带了图片，手动发的时候请把图片也一起传给它。' : ''}`;
+      note = `${sourceLabel(source)} 自动操作失败：${e.message.replace(/^\[\w+\]\s*/, '')}${auto ? ' 已自动把它标为「易掉线」，以后不再推荐它（可以在 AI 能力图鉴里取消）。' : ''} 已切换成复制粘贴，你可以手动发给它（或别的 AI）。${s.config.imgNames && s.config.imgNames.length ? '这场讨论带了图片，手动发的时候请把图片也一起传给它。' : ''}`;
       manualPrompt = prompt || manualPrompt;
       msg.content = '';
     }
@@ -1519,7 +1636,9 @@ async function runDebate(s, nRounds, judgeOnly = false, opts = {}) {
       const isLast = k === nRounds - 1;
       running.roundInfo = nRounds > 1 ? `第 ${round} 轮（这次共 ${nRounds} 轮，现在是第 ${k + 1} 轮）` : `第 ${round} 轮`;
       pushMsg(s, { kind: 'round', content: opts.roundTitle ? `第 ${round} 轮 · ${opts.roundTitle}` : `第 ${round} 轮` });
-      const snapshot = round === 1 && s.config.independentFirst ? s.messages.slice() : null;
+      // 第一轮独立作答；没有主持人、也没开点名提问时，后面的轮次也同时发言（看到的是同一份上一轮内容，更快，也不会被同一轮先说的人带偏）
+      const parLater = round > 1 && s.config.parallel !== false && !s.config.direct && !act(s).some((p) => p.roleName === '主持人');
+      const snapshot = (round === 1 && s.config.independentFirst) || parLater ? s.messages.slice() : null;
       if (snapshot && s.config.parallel !== false && act(s).length > 1) {
         await runParallel(act(s).map((p) => ({ key: s.id + '|' + p.name, name: p.name, run: (onSent) => speak(s, p, round, isLast, snapshot, opts.instr, { par: true, onSent }) })));
       } else for (const p of act(s)) {
@@ -1531,7 +1650,7 @@ async function runDebate(s, nRounds, judgeOnly = false, opts = {}) {
       if (!running.stop && !isLast && (s.config.disputes !== false || s.config.untilDone) && act(s).length > 1) {
         const hi = await runHelper(s, 'disputes', '', DISPUTE_TASK + (s.config.untilDone ? DONE_TAIL : ''));
         // 已经有结论了：不用把剩下的轮数跑完，直接进入总结
-        if (s.config.untilDone && !running.stop && /【结论状态】\s*已有结论/.test(s.messages[hi].content || '')) { s.endedEarly = round; break; }
+        if (s.config.untilDone && round >= 2 && !running.stop && /【结论状态】\s*已有结论/.test(s.messages[hi].content || '')) { s.endedEarly = round; break; }
       }
     }
     if (!running.stop && s.config.peer && !judgeOnly && !opts.instr && s.config.participants.length > 1) await runPeer(s);
@@ -1847,20 +1966,23 @@ function renderSession() {
   const s = current();
   if (!s) return renderNewDebate();
   const isRunning = running && running.sessionId === s.id;
-  $('#view').innerHTML = `<div class="card">
-      <div class="row"><h2 style="margin:0">${esc(s.title)}</h2>
-        <div class="fit">${isRunning ? '<button class="danger" id="stop">■ 停止</button>' : ''}
-          ${s.messages.some((m) => m.kind === 'judge' && m.content && !m.error) ? `<button id="repOnly">${reportOnly[s.id] ? '📜 看完整讨论' : '📊 只看结论报告'}</button>` : ''}
-          <button id="foldAll" title="已结束轮次的发言折叠成一句话，点一下可以展开">${noFold ? '折叠旧发言' : '展开全部发言'}</button>
+  const hasRep = s.messages.some((m) => m.kind === 'judge' && m.content && !m.error);
+  if (hasRep && !isRunning && reportOnly[s.id] === undefined) reportOnly[s.id] = true; // 讨论结束后先看结论
+  const nSpeech = s.messages.filter((m) => m.kind === 'ai').length;
+  $('#view').innerHTML = `<div class="card shead">
+      <div class="row" style="align-items:center"><h2 style="margin:0">${esc(s.title)}</h2>
+        <div class="fit hbtns">${isRunning ? '<button class="danger" id="stop">■ 停止</button>' : ''}
           ${lastJudge(s) && !isRunning ? '<button id="shareImg" title="把结论做成一张图片，方便发到手机或发给别人">🖼 分享图</button>' : ''}
-          <button id="export">导出 Markdown</button></div></div>
-      <div style="white-space:pre-wrap;margin-top:8px">${esc(s.config.question)}</div>
+          <details class="menu"><summary title="更多操作">⋯</summary><div class="menu-b">
+            <button id="foldAll" title="已结束轮次的发言折叠成一句话，点一下可以展开">${noFold ? '🗜 把旧发言折叠成一句话' : '📖 展开全部发言'}</button>
+            <button id="export">⬇️ 导出 Markdown</button></div></details></div></div>
+      <details class="qfold" ${s.config.question.length < 140 ? 'open' : ''}><summary class="muted">你的问题</summary><div style="white-space:pre-wrap">${esc(s.config.question)}</div></details>
       ${!isRunning && headline(s) ? `<div class="headline">💡 ${esc(headline(s))}</div>` : ''}
       ${s.config.imgNames && s.config.imgNames.length ? `<div class="muted" style="margin-top:6px">🖼 附图 ${s.config.imgNames.length} 张：${esc(s.config.imgNames.join('、'))}</div>` : ''}
       ${s.config.material ? `<details style="margin-top:8px"><summary class="muted">📎 参考资料（${s.config.material.length} 字）</summary><div style="white-space:pre-wrap;max-height:260px;overflow:auto;font-size:13px">${esc(s.config.material)}</div></details>` : ''}
       ${!isRunning && s.config.participants.some((p) => chatUrls[s.id + '|' + p.name]) ? `<details style="margin-top:8px" id="chatBox"><summary class="muted">🔗 这场讨论里各个 AI 的对话（可以打开看，也可以固定下来以后接着用）</summary>${s.config.participants.filter((p) => chatUrls[s.id + '|' + p.name]).map((p) => { const u = chatUrls[s.id + '|' + p.name]; const on = pinned[p.source] && pinned[p.source].url === u; return `<div class="row" style="align-items:center;margin-top:4px"><div><b>${esc(p.name)}</b> · <a href="${esc(u)}" target="_blank" rel="noopener">打开这个对话</a></div><button class="small fit" data-pin="${esc(p.name)}" ${on ? 'disabled' : ''}>${on ? '📌 已固定' : '📌 固定：以后都接着它'}</button></div>`; }).join('')}<div class="row" style="margin-top:6px"><button class="small fit" data-pin="*">📌 全部固定</button><span class="muted">固定后，新讨论里这些 AI 会自动接着这里的对话。在「新的圆桌讨论」里可以看到和取消。</span></div></details>` : ''}
-      <div style="margin-top:8px">${s.config.participants.map((p) => `<span class="tag ptag ${p.muted ? 'muted-p' : ''}" data-mute="${esc(p.name)}" title="${p.muted ? '已请出本场。点一下请回来' : '点一下：后面的轮次不再请它（比如它总是拒答或跑题）'}" style="color:${p.color};background:transparent;border:1px solid ${p.color}">${p.muted ? '🔇 ' : ''}${esc(p.name)}${p.roleName ? ' · ' + esc(p.roleName) : ''}</span>`).join(' ')}</div>
-    </div><div id="statusbar" class="statusbar" style="display:none"></div>${s.notice ? `<div class="card warn">${esc(s.notice)}</div>` : ''}<div id="msgs" class="${reportOnly[s.id] && !isRunning ? 'rep' : ''}">${s.messages.map(msgHtml).join('')}</div><div class="composer" id="composer"></div>`;
+      <div class="pline">${s.config.participants.map((p) => `<span class="tag ptag ${p.muted ? 'muted-p' : ''}" data-mute="${esc(p.name)}" title="${p.muted ? '已请出本场。点一下请回来' : '点一下：后面的轮次不再请它（比如它总是拒答或跑题）'}" style="color:var(--text);background:var(--bg);border:1px solid var(--line)">${avatar(p.source, 18, p.name)} ${p.muted ? '🔇 ' : ''}${esc(p.name)}${p.roleName ? ' · ' + esc(p.roleName) : ''}</span>`).join(' ')}</div>
+    </div><div id="statusbar" class="statusbar" style="display:none"></div>${s.notice ? `<div class="card warn">${esc(s.notice)}</div>` : ''}${hasRep && !isRunning ? `<div class="vtabs"><button data-v="rep" class="${reportOnly[s.id] ? 'on' : ''}">📊 结论报告</button><button data-v="all" class="${reportOnly[s.id] ? '' : 'on'}">💬 讨论过程 <span>${nSpeech} 条发言</span></button></div>` : ''}<div id="msgs" class="${reportOnly[s.id] && !isRunning ? 'rep' : ''}">${s.messages.map(msgHtml).join('')}</div><div class="composer" id="composer"></div>`;
   $('#export').onclick = () => exportMd(s);
   if ($('#shareImg')) $('#shareImg').onclick = () => shareImage(s);
   if ($('#chatBox')) $('#chatBox').onclick = (e) => {
@@ -1870,7 +1992,7 @@ function renderSession() {
   };
   statusSig = '';
   $('#foldAll').onclick = () => { noFold = !noFold; LS.set('noFold', noFold); if (noFold) openMsgs.clear(); renderSession(); };
-  if ($('#repOnly')) $('#repOnly').onclick = () => { reportOnly[s.id] = !reportOnly[s.id]; renderSession(); if (reportOnly[s.id]) $('.main').scrollTop = 0; };
+  document.querySelectorAll('.vtabs [data-v]').forEach((b) => (b.onclick = () => { reportOnly[s.id] = b.dataset.v === 'rep'; renderSession(); $('.main').scrollTop = 0; }));
   if ($('#stop')) $('#stop').onclick = stopRunning;
   const el = $('#composer');
   if (s.queued && !isRunning) {
@@ -1946,6 +2068,13 @@ ${transcript(ans)}`;
         judgeNote: `本次是对备选方案「${t}」的压力测试。请在报告最前面先用一段话比较原建议和「${t}」：哪个更稳、差距在哪、什么情况下「${t}」反而更好。`,
       }); };
   }
+  // 底部输入区默认收成一行，需要时再展开，不挡住结论
+  if (!s.queued && !composerOpen[s.id]) {
+    el.classList.add('collapsed');
+    el.insertAdjacentHTML('afterbegin', `<div class="cbar"><span>${isRunning ? '讨论进行中。想纠正或补充什么，可以随时插一句。' : s.config.mode === 'quick' ? '想接着追问，或把几家回答合成一份？' : '还有疑问、想补充背景，或想让它们再讨论一轮？'}</span>${isRunning ? '<button class="danger small" id="stop3">■ 停止</button>' : ''}<button class="primary" id="openComp">${isRunning ? '＋ 插一句话' : s.config.mode === 'quick' ? '追问 ▸' : '继续讨论 ▸'}</button></div>`);
+    $('#openComp').onclick = () => { composerOpen[s.id] = true; el.classList.remove('collapsed'); el.querySelector('.cbar').remove(); const t = $('#note') || $('#input'); if (t) t.focus(); };
+    if ($('#stop3')) $('#stop3').onclick = stopRunning;
+  }
   const ta = $('#note') || $('#input');
   if (ta && !s.queued) {
     ta.insertAdjacentHTML('afterend', `<div class="row" style="justify-content:flex-start;align-items:center"><label class="filebtn fit">📎 加文件或图片<input type="file" id="addFile" multiple style="display:none"></label><span class="muted" id="addInfo">可以选 PDF、Word、Excel、PPT、文本、图片。文字会放进上面的框，AI 下一次发言时都会看到。</span></div>`);
@@ -1972,7 +2101,7 @@ ${transcript(ans)}`;
       ta.focus();
     };
   }
-  $('.main').scrollTop = $('.main').scrollHeight;
+  $('.main').scrollTop = reportOnly[s.id] && !isRunning ? 0 : $('.main').scrollHeight;
 }
 
 // ===== 启动 =====

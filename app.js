@@ -314,23 +314,21 @@ function renderSettings() {
   });
   $("#view").innerHTML = `
     <h2>\u7F51\u7AD9\u8BBE\u7F6E</h2>
-    <div class="card" id="updCard">${updateCardHtml()}</div>
-    <div class="card" id="diskCard">${diskCardHtml()}</div>
     <div class="card">
-      <b>\u{1F4CB} \u6211\u7684\u80CC\u666F\u6863\u6848</b> <span class="muted">\uFF08\u5199\u4E00\u6B21\uFF0C\u6BCF\u6B21\u8BA8\u8BBA\u81EA\u52A8\u544A\u8BC9\u6240\u6709 AI\uFF0C\u4E0D\u7528\u53CD\u590D\u89E3\u91CA\uFF09</span>
-      <textarea id="profile" rows="6" style="margin-top:8px" placeholder="\u4F8B\u5982\uFF1A\u4F4F\u5728\u65E5\u672C\uFF0C\u4ECA\u5E742\u6708\u5DF2\u7533\u8BF7\u6C38\u9A7B\uFF08\u5BA1\u67E5\u4E2D\uFF09\uFF1B\u73B0\u5728\u7684\u5DE5\u4F5C\u662F\u2026\u2026\uFF1B\u5BB6\u5EAD\u60C5\u51B5\u2026\u2026\uFF1B\u670B\u53CB\u5F00\u516C\u53F8\uFF0C\u5DF2\u7ECF\u6709\u7F51\u5E97\u53EF\u4EE5\u4EA4\u7ED9\u6211\u7BA1\u7406\u2026\u2026">${esc(LS.get("profile", ""))}</textarea>
-      <div class="muted" id="profileOut">\u81EA\u52A8\u4FDD\u5B58</div>
-    </div>
-    <div class="card">
-      <p style="margin-top:0"><b>\u52FE\u9009\u4F60\u6709\u8D26\u53F7\u3001\u5E73\u65F6\u5728\u7528\u7684\u7F51\u7AD9</b>\uFF0C\u300CAI \u63A8\u8350\u9635\u5BB9\u300D\u53EA\u4F1A\u4ECE\u52FE\u9009\u7684\u91CC\u9762\u6311\u3002</p>
-      <p><b>\u7B2C\u4E00\u6B65\uFF1A</b>\u5728\u8FD9\u4E2A\u6D4F\u89C8\u5668\u91CC\u767B\u5F55\u4F60\u60F3\u7528\u7684 AI \u7F51\u7AD9\uFF08\u70B9\u4E0B\u9762\u7684\u201C\u6253\u5F00\u201D\u53BB\u767B\u5F55\uFF0C\u767B\u5F55\u4E00\u6B21\u5C31\u884C\uFF09\u3002\u8BA8\u8BBA\u65F6\u63D2\u4EF6\u4F1A\u5728\u65C1\u8FB9\u7684\u7A97\u53E3\u91CC\u81EA\u52A8\u6253\u5F00\u5B83\u4EEC\u3001\u8F93\u5165\u3001\u8BFB\u53D6\u56DE\u7B54\u3002</p>
+      <p style="margin-top:0;font-size:16px"><b>\u5F00\u59CB\u524D\u53EA\u8981\u505A\u4E00\u4EF6\u4E8B\uFF1A\u767B\u5F55 3\u20134 \u4E2A\u5E38\u7528\u7684 AI \u7F51\u7AD9</b></p>
+      <p>\u63A8\u8350 <b>Claude\u3001ChatGPT\u3001DeepSeek\u3001Gemini</b>\u3002\u70B9\u4E0B\u9762\u7684\u300C\u6253\u5F00\u300D\u53BB\u767B\u5F55\u4E00\u6B21\u5C31\u884C\uFF0C\u7136\u540E\u52FE\u4E0A\u5B83\u3002\u8BA8\u8BBA\u65F6\u63D2\u4EF6\u4F1A\u81EA\u52A8\u6253\u5F00\u5B83\u4EEC\u3001\u8F93\u5165\u3001\u8BFB\u53D6\u56DE\u7B54\u3002<br>
+      <span class="muted">\u6807\u7740\u300C\u6613\u6389\u7EBF\u300D\u7684\u7F51\u7AD9\uFF08\u6BD4\u5982 Dola\u3001\u8C46\u5305\uFF09\u81EA\u52A8\u64CD\u4F5C\u65F6\u5E38\u88AB\u8981\u6C42\u91CD\u65B0\u767B\u5F55\uFF0C\u4E0D\u5EFA\u8BAE\u7528\u3002AI \u4E0D\u662F\u8D8A\u591A\u8D8A\u597D\uFF0C3 \u4F4D\u5C31\u591F\u4E86\u3002</span></p>
       <p class="muted" style="margin-bottom:0">\u63D0\u793A\uFF1A\u8BA8\u8BBA\u8FDB\u884C\u65F6\uFF0C\u8BF7\u8BA9 AI \u7A97\u53E3\u4FDD\u6301\u6253\u5F00\u3001\u4E0D\u8981\u6700\u5C0F\u5316\u3002
       \u7F51\u7AD9\u6539\u7248\u53EF\u80FD\u5BFC\u81F4\u81EA\u52A8\u64CD\u4F5C\u5931\u7075\uFF0C\u8FD9\u65F6\u90A3\u4E00\u6B65\u4F1A\u81EA\u52A8\u5207\u6362\u6210\u201C\u590D\u5236\u7C98\u8D34\u201D\uFF0C\u8BA8\u8BBA\u4E0D\u4F1A\u4E2D\u65AD\u3002
       \u81EA\u52A8\u64CD\u4F5C\u7F51\u9875\u53EF\u80FD\u4E0D\u7B26\u5408\u90E8\u5206\u7F51\u7AD9\u7684\u4F7F\u7528\u6761\u6B3E\uFF0C\u8BF7\u9002\u5EA6\u4F7F\u7528\uFF0C\u4F8B\u5982\u4E0D\u8981\u77ED\u65F6\u95F4\u5185\u8DD1\u5927\u91CF\u8BA8\u8BBA\u3002</p>
     </div>
-    <div class="sites">${Object.entries(sites).map(([k, v]) => `
+    <div class="sites">${Object.entries(sites).sort(([a], [b]) => {
+    const top = ["claude", "chatgpt", "deepseek", "gemini", "kimi", "perplexity"];
+    const r = (k) => (top.includes(k) ? top.indexOf(k) : 10) + (isFlaky(k) ? 100 : 0);
+    return r(a) - r(b);
+  }).map(([k, v]) => `
       <div class="site" data-site="${k}">
-        <div class="row"><label style="margin:0;color:var(--text)"><input type="checkbox" style="width:auto" data-mysite="${k}" ${mySites[k] ? "checked" : ""}> <b>${esc(v.name)}</b></label><div class="fit"><button class="small" data-open="${k}">\u6253\u5F00</button> <button class="small" data-test="${k}">\u6D4B\u8BD5</button>
+        <div class="row"><label style="margin:0;color:var(--text)"><input type="checkbox" style="width:auto" data-mysite="${k}" ${mySites[k] ? "checked" : ""}> ${avatar(k, 20)} <b>${esc(v.name)}</b>${isFlaky(k) ? ' <span class="flk">\u6613\u6389\u7EBF</span>' : ""}</label><div class="fit"><button class="small" data-open="${k}">\u6253\u5F00</button> <button class="small" data-test="${k}">\u6D4B\u8BD5</button>
           ${v.custom ? `<button class="small danger" data-delsite="${k}">\u5220\u9664</button>` : ""}</div></div>
         <div class="muted" style="overflow-wrap:anywhere">${esc(v.url)}</div><div class="muted" data-testout="${k}" style="white-space:pre-wrap"></div>
         <details style="margin-top:6px"><summary class="muted">\u9AD8\u7EA7\uFF1A\u9875\u9762\u5143\u7D20\u9009\u62E9\u5668</summary>
@@ -348,7 +346,16 @@ function renderSettings() {
         <button class="fit" id="csAdd">\u6DFB\u52A0</button>
       </div>
       <div class="muted" style="margin-top:6px">\u6DFB\u52A0\u540E\u63D2\u4EF6\u4F1A\u7528\u901A\u7528\u89C4\u5219\u53BB\u627E\u8F93\u5165\u6846\u548C\u53D1\u9001\u6309\u94AE\u3002\u8BFB\u53D6\u56DE\u7B54\u901A\u5E38\u9700\u8981\u5728\u201C\u9AD8\u7EA7\u201D\u91CC\u586B\u4E0A\u201C\u56DE\u7B54\u201D\u7684 CSS \u9009\u62E9\u5668\uFF1B\u4E0D\u4F1A\u586B\u4E5F\u6CA1\u5173\u7CFB\uFF0C\u5931\u7075\u65F6\u4F1A\u81EA\u52A8\u5207\u6362\u6210\u590D\u5236\u7C98\u8D34\u3002</div>
-    </div>`;
+    </div>
+    <h3 style="margin:22px 0 10px">\u53EF\u9009\u8BBE\u7F6E <span class="muted" style="font-weight:400;font-size:13px">\uFF08\u4EE5\u540E\u518D\u8BBE\u4E5F\u53EF\u4EE5\uFF09</span></h3>
+    <div class="card" id="updCard">${updateCardHtml()}</div>
+    <div class="card" id="diskCard">${diskCardHtml()}</div>
+    <div class="card">
+      <b>\u{1F4CB} \u6211\u7684\u80CC\u666F\u6863\u6848</b> <span class="muted">\uFF08\u5199\u4E00\u6B21\uFF0C\u6BCF\u6B21\u8BA8\u8BBA\u81EA\u52A8\u544A\u8BC9\u6240\u6709 AI\uFF0C\u4E0D\u7528\u53CD\u590D\u89E3\u91CA\uFF09</span>
+      <textarea id="profile" rows="6" style="margin-top:8px" placeholder="\u4F8B\u5982\uFF1A\u4F4F\u5728\u65E5\u672C\uFF0C\u4ECA\u5E742\u6708\u5DF2\u7533\u8BF7\u6C38\u9A7B\uFF08\u5BA1\u67E5\u4E2D\uFF09\uFF1B\u73B0\u5728\u7684\u5DE5\u4F5C\u662F\u2026\u2026\uFF1B\u5BB6\u5EAD\u60C5\u51B5\u2026\u2026\uFF1B\u670B\u53CB\u5F00\u516C\u53F8\uFF0C\u5DF2\u7ECF\u6709\u7F51\u5E97\u53EF\u4EE5\u4EA4\u7ED9\u6211\u7BA1\u7406\u2026\u2026">${esc(LS.get("profile", ""))}</textarea>
+      <div class="muted" id="profileOut">\u81EA\u52A8\u4FDD\u5B58</div>
+    </div>
+`;
 }
 document.addEventListener("click", async (e) => {
   const t = e.target.closest("[data-test],[data-open],[data-delsite],[data-savesel],[data-resetsel],#csAdd,[data-goto-settings]");
@@ -596,10 +603,97 @@ function dot(k) {
   const st = siteStatus[k];
   return !st || Date.now() - st.at > 12 * 36e5 ? "\u26AA" : st.ok ? "\u{1F7E2}" : "\u{1F534}";
 }
+function avatar(k, size = 28, label) {
+  const site = getSite(k);
+  const nm = label || (site ? site.name : k) || "?";
+  const c = typeof AI_HUE !== "undefined" && AI_HUE[k] || "#8a8780";
+  const ch = /^[A-Za-z]/.test(nm) ? nm[0].toUpperCase() : nm[0];
+  return `<span class="av" style="--av:${c};width:${size}px;height:${size}px;font-size:${Math.round(size * 0.46)}px">${esc(ch)}</span>`;
+}
+function openAiMap(o = {}) {
+  const sites = allSites();
+  let sortBy = "all";
+  let cur = o.current || [];
+  const recSet = new Set((o.rec && o.rec.picks || []).map((c) => c.k));
+  const ov = document.createElement("div");
+  ov.className = "mapov";
+  document.body.appendChild(ov);
+  const keys = Object.keys(AI_PROFILES).filter((k) => sites[k]);
+  const total = (k) => Object.values(AI_PROFILES[k].s).reduce((a, b) => a + b, 0);
+  const draw = () => {
+    const list = [...keys].sort((a, b) => (recSet.has(b) - recSet.has(a)) * 100 + (isFlaky(a) - isFlaky(b)) * 50 + (sortBy === "all" ? total(b) - total(a) : AI_PROFILES[b].s[sortBy] - AI_PROFILES[a].s[sortBy]));
+    ov.innerHTML = `<div class="mapp" role="dialog" aria-label="AI \u80FD\u529B\u56FE\u9274">
+      <div class="map-h"><div><div class="map-k">AI ROUNDTABLE \xB7 \u80FD\u529B\u56FE\u9274</div><h2>\u6BCF\u5BB6 AI \u64C5\u957F\u4EC0\u4E48\u3001\u77ED\u677F\u5728\u54EA</h2>
+        <div class="map-sub">\u6309\u80FD\u529B\u6392\u5E8F\uFF0C\u6311\u51FA\u4E92\u8865\u7684 2\u20134 \u4F4D\u5C31\u591F\u4E86\u3002${o.rec && o.rec.picks.length ? `\u8FD9\u6B21\u95EE\u9898\u63A8\u8350\uFF1A<b>${o.rec.picks.map((c) => esc(sites[c.k].name)).join("\u3001")}</b>` : ""}</div></div>
+        <button class="map-x" data-close title="\u5173\u95ED">\u2715</button></div>
+      <div class="map-f"><span>\u6392\u5E8F</span>${[{ k: "all", n: "\u7EFC\u5408" }, ...AI_DIMS].map((d) => `<button class="${sortBy === d.k ? "on" : ""}" data-sort="${d.k}">${d.n}</button>`).join("")}
+        <span class="map-lg">${Object.entries(AI_TYPES).filter(([t]) => keys.some((k) => AI_PROFILES[k].type === t)).map(([, t]) => `<i style="--tc:${t.c}">${t.n}</i>`).join("")}</span></div>
+      <div class="map-g">${list.map((k) => {
+      const pf = AI_PROFILES[k];
+      const ty = AI_TYPES[pf.type];
+      const on = cur.includes(k);
+      const fl = isFlaky(k);
+      return `<div class="mc ${recSet.has(k) ? "rec-on" : ""} ${fl ? "flaky" : ""}">
+          <div class="mc-h">${avatar(k, 40)}<div class="mc-t"><b>${esc(sites[k].name)}</b><span class="ty" style="--tc:${ty.c}">${ty.n}</span>${recSet.has(k) ? '<span class="rb">\u2726 \u672C\u6B21\u63A8\u8350</span>' : ""}</div></div>
+          <div class="mc-tag">${esc(pf.tag)}</div>
+          <div class="bars">${AI_DIMS.map((d) => `<div class="bar ${sortBy === d.k ? "hl" : ""}"><span>${d.n}</span><div><i style="width:${pf.s[d.k] * 20}%"></i></div></div>`).join("")}</div>
+          <div class="pc"><div><div class="pc-l good">\u4F18\u52BF</div>${pf.pros.map((x) => `<div class="li">${esc(x)}</div>`).join("")}</div>
+            <div><div class="pc-l bad">\u77ED\u677F</div>${pf.cons.map((x) => `<div class="li">${esc(x)}</div>`).join("")}</div></div>
+          <div class="best"><span>\u6700\u9002\u5408</span>${esc(pf.best)}</div>
+          <div class="mc-f">${o.toggle ? `<button class="${on ? "in" : ""}" data-tog="${k}">${on ? "\u2713 \u5DF2\u5728\u8BA8\u8BBA\u4E2D" : "\uFF0B \u8BF7\u5B83\u53C2\u52A0"}</button>` : ""}
+            <button class="ghost ${fl ? "warnb" : ""}" data-flaky="${k}" title="\u5BB9\u6613\u6389\u7EBF\u3001\u8981\u53CD\u590D\u767B\u5F55\u7684\u7F51\u7AD9\u4E0D\u4F1A\u88AB\u81EA\u52A8\u63A8\u8350">${fl ? LS.get("flakyWhy", {})[k] ? "\u26A0\uFE0F \u66FE\u8981\u6C42\u91CD\u65B0\u767B\u5F55 \xB7 \u4E0D\u63A8\u8350" : "\u26A0\uFE0F \u6613\u6389\u7EBF \xB7 \u4E0D\u63A8\u8350" : "\u603B\u8981\u91CD\u65B0\u767B\u5F55\uFF1F\u522B\u63A8\u8350\u5B83"}</button></div>
+        </div>`;
+    }).join("")}</div>
+      <div class="map-foot">\u8BC4\u5206\u662F\u5404\u5BB6\u7F51\u9875\u7248\u7684\u5927\u81F4\u503E\u5411\uFF082026 \u5E74\u5E95\uFF09\uFF0C\u5404\u5BB6\u66F4\u65B0\u5F88\u5FEB\uFF0C\u4EC5\u4F9B\u6311\u9009\u53C2\u8003\u3002</div></div>`;
+  };
+  draw();
+  const close = () => {
+    ov.remove();
+    document.removeEventListener("keydown", onKey);
+  };
+  const onKey = (e) => {
+    if (e.key === "Escape") close();
+  };
+  document.addEventListener("keydown", onKey);
+  ov.addEventListener("click", (e) => {
+    if (e.target === ov || e.target.closest("[data-close]")) return close();
+    const so = e.target.closest("[data-sort]");
+    if (so) {
+      sortBy = so.dataset.sort;
+      const y = ov.querySelector(".map-g").scrollTop;
+      draw();
+      ov.querySelector(".map-g").scrollTop = y;
+      return;
+    }
+    const tg = e.target.closest("[data-tog]");
+    if (tg && o.toggle) {
+      cur = o.toggle(tg.dataset.tog) || cur;
+      draw();
+      return;
+    }
+    const fk = e.target.closest("[data-flaky]");
+    if (fk) {
+      const k = fk.dataset.flaky;
+      const lf = LS.get("flakySites", {});
+      lf[k] = !isFlaky(k);
+      LS.set("flakySites", lf);
+      if (!lf[k]) {
+        const w = LS.get("flakyWhy", {});
+        delete w[k];
+        LS.set("flakyWhy", w);
+        delete siteFails[k];
+        LS.set("siteFails", siteFails);
+      }
+      draw();
+      if (o.onFlaky) o.onFlaky();
+    }
+  });
+}
 async function checkSite(k) {
   const site = getSite(k);
   const key = "check|" + k;
   let ok = false;
+  let why = "";
   try {
     const st = await ensureTab(key, site, true);
     try {
@@ -621,7 +715,10 @@ async function checkSite(k) {
       const timer = setTimeout(() => done(false), 12e3);
       port.onMessage.addListener((m) => {
         if (m.type !== "pong") return;
-        if (m.hasInput) done(true);
+        if (m.blocker) {
+          why = m.blocker;
+          done(false);
+        } else if (m.hasInput) done(true);
         else if (++n < 6) setTimeout(() => {
           try {
             port.postMessage({ type: "ping", cfg: site });
@@ -637,7 +734,7 @@ async function checkSite(k) {
   } catch (e) {
     ok = false;
   }
-  siteStatus[k] = { ok, at: Date.now() };
+  siteStatus[k] = { ok, at: Date.now(), why: ok ? "" : why || "noinput" };
   LS.set("siteStatus", siteStatus);
   if (ok && webTabs[key]) {
     chrome.tabs.remove(webTabs[key].tabId).catch(() => {
@@ -664,7 +761,8 @@ async function runCheck(keys, out, after) {
       if (after) after();
     }
     const bad = keys.filter((k) => !siteStatus[k].ok);
-    out.innerHTML = keys.map((k) => `${dot(k)} ${esc(sites[k].name)}`).join("\u3000") + (bad.length ? `<div class="warn">\u{1F534} \u7684\u6CA1\u627E\u5230\u804A\u5929\u8F93\u5165\u6846\uFF0C\u591A\u534A\u662F\u8FD8\u6CA1\u767B\u5F55\u3002\u5B83\u7684\u7F51\u9875\u5DF2\u7ECF\u5728\u53F3\u8FB9\u7A97\u53E3\u6253\u5F00\uFF0C\u767B\u5F55\u597D\u4EE5\u540E\u518D\u70B9\u4E00\u6B21\u68C0\u67E5\u3002</div>` : "<div>\u90FD\u5C31\u7EEA\u4E86\uFF0C\u53EF\u4EE5\u5F00\u59CB\u3002</div>");
+    const WHY = { login: "\u8981\u91CD\u65B0\u767B\u5F55", captcha: "\u8981\u505A\u4EBA\u673A\u9A8C\u8BC1", noinput: "\u6CA1\u627E\u5230\u804A\u5929\u8F93\u5165\u6846\uFF08\u591A\u534A\u662F\u8FD8\u6CA1\u767B\u5F55\uFF09" };
+    out.innerHTML = keys.map((k) => `${dot(k)} ${esc(sites[k].name)}${!siteStatus[k].ok ? `<span class="warn">\uFF08${WHY[siteStatus[k].why] || WHY.noinput}\uFF09</span>` : ""}`).join("\u3000") + (bad.length ? `<div class="warn">\u6CA1\u5C31\u7EEA\u7684\u7F51\u9875\u5DF2\u7ECF\u5728\u53F3\u8FB9\u7A97\u53E3\u6253\u5F00\uFF0C\u5904\u7406\u597D\u4EE5\u540E\u518D\u70B9\u4E00\u6B21\u68C0\u67E5\u3002</div>` : "<div>\u90FD\u5C31\u7EEA\u4E86\uFF0C\u53EF\u4EE5\u5F00\u59CB\u3002</div>");
   } finally {
     checking = false;
   }
@@ -732,6 +830,7 @@ var EXTRA = {
 var openMsgs = /* @__PURE__ */ new Set();
 var noFold = LS.get("noFold", false);
 var reportOnly = {};
+var composerOpen = {};
 function foldLimit(s) {
   let lim = 0;
   s.messages.forEach((m, i) => {
@@ -792,8 +891,11 @@ document.addEventListener("click", async (e) => {
 function msgHtml(m, i) {
   if (m.kind === "round") return `<div class="round" id="m-${i}">\u2014\u2014 ${esc(m.content)} \u2014\u2014</div>`;
   const ex = EXTRA[m.kind];
-  const cls = m.kind === "user" ? "user" : m.kind === "judge" ? "judge" : m.kind === "factcheck" ? "fact" : ex ? ex[1] : "";
-  const who = m.kind === "user" ? "\u{1F64B} \u4F60" : m.kind === "judge" ? "\u2696\uFE0F \u88C1\u5224\u603B\u7ED3" : m.kind === "factcheck" ? "\u{1F50E} \u4E8B\u5B9E\u6838\u67E5" : ex ? ex[0] : esc(m.name);
+  const cls = m.kind === "user" ? "user" : m.kind === "judge" ? "judge" : m.kind === "factcheck" ? "fact" : ex ? ex[1] : m.kind === "ai" ? "ai" : "";
+  const who0 = m.kind === "user" ? "\u4F60" : m.kind === "judge" ? "\u2696\uFE0F \u7ED3\u8BBA\u62A5\u544A" : m.kind === "factcheck" ? "\u{1F50E} \u4E8B\u5B9E\u6838\u67E5" : ex ? ex[0] : esc(m.name);
+  const ss = current();
+  const src = m.kind === "ai" && ss ? (ss.config.participants.find((p) => p.name === m.name) || {}).source : "";
+  const who = (m.kind === "ai" ? avatar(src || "", 30, m.name) : m.kind === "user" ? '<span class="av av-u">\u4F60</span>' : "") + `<span class="nm">${who0}</span>`;
   const meta = [m.roleName, m.modelLabel].filter(Boolean).map(esc).join(" \xB7 ");
   let body;
   if (m.manual) {
@@ -807,7 +909,8 @@ function msgHtml(m, i) {
       <div class="row"><div class="fit"><button class="primary small" data-submit="1" data-idx="${i}">\u63D0\u4EA4\u56DE\u7B54</button>
         <button class="small" data-skip="1" data-idx="${i}">\u8DF3\u8FC7\u8FD9\u4E00\u4F4D</button></div></div></div>`;
   } else {
-    body = `<div class="body ${m.streaming ? "cursor" : ""}">${m.kind === "user" ? esc(m.content).replace(/\n/g, "<br>") : tagify(md(m.content || (m.streaming ? m.status || "\u51C6\u5907\u4E2D\u2026" : "")))}</div>`;
+    const shown = m.kind === "judge" && !m.streaming ? (m.content || "").replace(/^.*【一句话结论】.*\n?/m, "") : m.content;
+    body = `<div class="body ${m.streaming ? "cursor" : ""}">${m.kind === "user" ? esc(m.content).replace(/\n/g, "<br>") : tagify(md(shown || (m.streaming ? m.status || "\u51C6\u5907\u4E2D\u2026" : "")))}</div>`;
     const s = current();
     if (m.kind === "ai" && !m.streaming && !m.error && !noFold && s && i < foldLimit(s) && (m.content || "").length > 160) {
       body = `<details class="fold" data-fold="${i}" ${openMsgs.has(s.id + ":" + i) ? "open" : ""}><summary><span class="sum">${esc(oneLine(m.content))}</span><span class="more"></span></summary>${body}</details>`;
@@ -820,7 +923,7 @@ function msgHtml(m, i) {
   }
   const cp = !m.manual && !m.streaming && m.content && m.kind !== "user" ? `<button class="cp" data-cp="${i}" title="\u590D\u5236\u8FD9\u6BB5\u6587\u5B57">\u590D\u5236</button>` : "";
   return `<div class="msg ${cls} ${m.error ? "error" : ""}" id="m-${i}" style="${m.color ? "--c:" + m.color : ""}">
-    <div class="who">${who}<span class="meta">${meta}</span>${cp}</div>${body}${questionsHtml(m, i)}${actsHtml(m, i)}</div>`;
+    <div class="who">${who}${m.kind === "ai" && m.roleName ? `<span class="role">${esc(m.roleName)}</span>` : ""}<span class="meta">${m.kind === "ai" ? esc(m.modelLabel || "") : meta}</span>${cp}</div>${body}${questionsHtml(m, i)}${actsHtml(m, i)}</div>`;
 }
 function actsHtml(m, i) {
   if (running || m.manual || m.streaming || m.kind === "user" || m.kind === "round") return "";
@@ -1037,8 +1140,9 @@ function renderNewDebate() {
   const last = LS.get("lastDebate", null);
   const validSrc = (x) => x === "manual" || !!sites[x];
   let parts = ((last == null ? void 0 : last.participants) || []).filter((p) => validSrc(p.source));
+  if (parts.some((p) => !isFlaky(p.source))) parts = parts.filter((p) => !isFlaky(p.source));
   if (!parts.length) {
-    parts = ["dola", "chatgpt", "deepseek"].map((k, i) => ({ source: k, name: sites[k].name, roleName: ROLES[i].name, rolePrompt: ROLES[i].prompt }));
+    parts = ["claude", "chatgpt", "deepseek"].map((k, i) => ({ source: k, name: sites[k].name, roleName: ROLES[i].name, rolePrompt: ROLES[i].prompt }));
   }
   const judge = (last == null ? void 0 : last.judgeSource) && (last.judgeSource === "none" || validSrc(last.judgeSource)) ? last.judgeSource : "claude";
   const roleOpts = (sel) => ROLES.map((r) => `<option ${r.name === sel ? "selected" : ""}>${r.name}</option>`).join("") + `<option ${ROLES.some((r) => r.name === sel) ? "" : "selected"}>\u81EA\u5B9A\u4E49</option>`;
@@ -1056,7 +1160,7 @@ function renderNewDebate() {
   $("#view").innerHTML = `
     <div id="nd" class="${LS.get("simpleMode", true) ? "simple" : ""}">
     <div class="row" style="align-items:center"><h2>\u65B0\u7684\u5706\u684C\u8BA8\u8BBA</h2><button class="fit small" id="modeTgl"></button></div>
-    ${sessions.length ? "" : '<div class="card muted">\u7B2C\u4E00\u6B21\u7528\uFF1F\u5148\u53BB <a href="#" data-goto-settings>\u7F51\u7AD9\u8BBE\u7F6E</a> \u5728\u8FD9\u4E2A\u6D4F\u89C8\u5668\u91CC\u767B\u5F55\u8981\u7528\u7684 AI \u7F51\u7AD9\u3002</div>'}
+    ${sessions.length || Object.values(siteStatus).some((x) => x.ok) ? "" : '<div class="card muted">\u7B2C\u4E00\u6B21\u7528\uFF1F\u5148\u53BB <a href="#" data-goto-settings>\u7F51\u7AD9\u8BBE\u7F6E</a> \u5728\u8FD9\u4E2A\u6D4F\u89C8\u5668\u91CC\u767B\u5F55\u8981\u7528\u7684 AI \u7F51\u7AD9\u3002</div>'}
     <div class="card">
       <div class="seg simple-only" id="kindSeg"><button data-kind="decide">\u{1F9ED} \u8BA8\u8BBA\u95EE\u9898</button><button data-kind="edit">\u270D\uFE0F \u4E00\u8D77\u6539\u7A3F</button></div>
       <div class="row adv-only"><div><label>\u4ECE\u6A21\u677F\u5F00\u59CB\uFF08\u53EF\u9009\uFF09</label><select id="tpl"><option value="">\u2014 \u4E0D\u7528\u6A21\u677F \u2014</option>${TEMPLATES.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join("")}</select></div></div>
@@ -1067,14 +1171,15 @@ function renderNewDebate() {
       <textarea id="q" rows="5" placeholder="\u4F8B\u5982\uFF1A\u6211\u5728\u8003\u8651\u8F9E\u804C\u521B\u4E1A\u505A\u72EC\u7ACB\u5F00\u53D1\uFF0C\u76EE\u524D\u5B58\u6B3E\u591F\u751F\u6D3B 18 \u4E2A\u6708\u2026\u2026\u8BE5\u4E0D\u8BE5\u73B0\u5728\u8F9E\u804C\uFF1F">${esc((last == null ? void 0 : last.questionDraft) || "")}</textarea>
       <div class="adv-only">${favHtml("q")}</div>
       <div class="simple-only">
-        <label>\u8BF7\u8C01\u6765\u8BA8\u8BBA <span class="muted">\uFF08\u70B9\u4E00\u4E0B\u9009\u4E2D\u6216\u53D6\u6D88\uFF09</span></label>
-        <div class="aics" id="aics"></div>
-        <div class="row" style="margin-top:10px;align-items:center;justify-content:flex-start;gap:8px 18px;flex-wrap:wrap">
-          <div class="fit">\u{1F3A4} \u4E3B\u6301 <select id="hostS" style="width:auto"></select></div>
-          <div class="fit">\u2696\uFE0F \u6700\u540E\u603B\u7ED3 <select id="judgeS" style="width:auto"></select></div>
-          <div class="fit muted" id="lineup"></div>
-        </div>
-        <div class="tools"><button class="small" id="tMat">\u{1F4CE} \u52A0\u8D44\u6599\u3001\u6587\u4EF6\u3001\u56FE\u7247</button><button class="small" id="tOld">\u{1F517} \u63A5\u7740\u4EE5\u524D\u7684\u5BF9\u8BDD</button></div>
+        <div id="rec" class="rec"></div>
+        <div id="aicWrap"><label>\u8BF7\u8C01\u6765\u8BA8\u8BBA <span class="muted">\uFF08\u70B9\u4E00\u4E0B\u9009\u4E2D\u6216\u53D6\u6D88\uFF09</span></label>
+        <div class="aics" id="aics"></div></div>
+        <div class="tools"><button class="small" id="tMat">\u{1F4CE} \u52A0\u8D44\u6599\u3001\u6587\u4EF6\u3001\u56FE\u7247</button><button class="small" id="tOld">\u{1F517} \u63A5\u7740\u4EE5\u524D\u7684\u5BF9\u8BDD</button>
+          <details class="flowset"><summary class="small">\u2699\uFE0F \u4E3B\u6301\u548C\u88C1\u5224 <span class="muted" id="lineup"></span></summary>
+          <div class="row" style="margin-top:8px;align-items:center;justify-content:flex-start;gap:8px 18px;flex-wrap:wrap">
+            <div class="fit">\u{1F3A4} \u4E3B\u6301 <select id="hostS" style="width:auto"></select></div>
+            <div class="fit">\u2696\uFE0F \u6700\u540E\u603B\u7ED3 <select id="judgeS" style="width:auto"></select></div>
+          </div><div class="muted" style="margin-top:4px">\u4E00\u822C\u4E0D\u7528\u6539\u3002\u88C1\u5224\u6700\u597D\u9009\u4E00\u4E2A\u4E0D\u53C2\u52A0\u8BA8\u8BBA\u7684 AI\uFF0C\u603B\u7ED3\u66F4\u5BA2\u89C2\u3002</div></details></div>
       </div>
       <details id="oldBox" style="margin-top:10px"><summary>\u{1F517} \u63A5\u7740\u4EE5\u524D\u548C AI \u804A\u8FC7\u7684\u5BF9\u8BDD <span class="muted">\uFF08AI \u4F1A\u8BB0\u5F97\u90A3\u4E2A\u5BF9\u8BDD\u91CC\u5B66\u8FC7\u7684\u5185\u5BB9\uFF09</span></summary>
         <textarea id="oldUrls" rows="3" style="margin-top:8px" placeholder="\u6253\u5F00\u4EE5\u524D\u7684\u90A3\u4E2A\u5BF9\u8BDD\uFF0C\u590D\u5236\u6D4F\u89C8\u5668\u5730\u5740\u680F\u7684\u7F51\u5740\uFF0C\u8D34\u5230\u8FD9\u91CC\u3002\u53EF\u4EE5\u8D34\u597D\u51E0\u4E2A\uFF0C\u4E00\u884C\u4E00\u4E2A\u3002\u5706\u684C\u4F1A\u81EA\u5DF1\u8BA4\u51FA\u662F\u54EA\u4E2A AI\uFF0C\u6CA1\u8D34\u7684 AI \u5C31\u5F00\u65B0\u5BF9\u8BDD\u3002"></textarea>
@@ -1134,9 +1239,9 @@ function renderNewDebate() {
         <select class="fit" id="fact" style="width:220px"><option value="none">\u4E0D\u6838\u67E5</option>${sourceOptions((last == null ? void 0 : last.factSource) && last.factSource !== "none" ? last.factSource : "")}</select></div>
     </div></details>
     <div class="row" style="align-items:center;justify-content:flex-start"><button class="primary fit" id="start" style="padding:10px 24px">\u5F00\u59CB\u8BA8\u8BBA</button>
-      <button class="fit" id="chk" title="\u4F9D\u6B21\u6253\u5F00\u8FD9\u6B21\u8981\u7528\u7684 AI \u7F51\u9875\uFF0C\u770B\u80FD\u4E0D\u80FD\u627E\u5230\u804A\u5929\u8F93\u5165\u6846\u3002\u4E0D\u4F1A\u53D1\u4EFB\u4F55\u6D88\u606F\u3002">\u{1F50D} \u5148\u68C0\u67E5\u8FD9\u51E0\u4F4D\u662F\u5426\u5C31\u7EEA</button><div class="muted" id="chkOut"></div></div></div>`;
+      <button class="fit linkbtn" id="chk" title="\u4F9D\u6B21\u6253\u5F00\u8FD9\u6B21\u8981\u7528\u7684 AI \u7F51\u9875\uFF0C\u770B\u662F\u5426\u5DF2\u767B\u5F55\u3001\u80FD\u4E0D\u80FD\u804A\u5929\u3002\u4E0D\u4F1A\u53D1\u4EFB\u4F55\u6D88\u606F\u3002">\u{1F50D} \u5148\u68C0\u67E5\u662F\u5426\u90FD\u5DF2\u767B\u5F55</button><div class="muted" id="chkOut"></div></div></div>`;
   const box = $("#parts");
-  const CORE = ["claude", "chatgpt", "dola", "gemini", "deepseek", "copilot", "kimi"].filter((k) => sites[k]);
+  const CORE = ["claude", "chatgpt", "gemini", "deepseek", "kimi", "perplexity"].filter((k) => sites[k]);
   const rowSrc = (r) => r.querySelector("[data-p=source]").value;
   const lineup = () => {
     const rows = [...box.children];
@@ -1145,13 +1250,15 @@ function renderNewDebate() {
     $("#aics").innerHTML = shown.map((k) => {
       const on = srcs.includes(k);
       const nm = k === "manual" ? "\u624B\u52A8\u590D\u5236\u7C98\u8D34" : sites[k].name;
-      return `<button class="aic ${on ? "on" : ""}" data-aic="${k}" title="${on ? "\u70B9\u4E00\u4E0B\uFF1A\u8FD9\u6B21\u4E0D\u8BF7\u5B83" : "\u70B9\u4E00\u4E0B\uFF1A\u8BF7\u5B83\u53C2\u52A0"}">${k === "manual" ? "\u270B" : dot(k)} ${esc(nm)}${pinned[k] ? " \u{1F4CC}" : ""}${on ? " \u2713" : ""}</button>`;
+      return `<button class="aic ${on ? "on" : ""}" data-aic="${k}" title="${on ? "\u70B9\u4E00\u4E0B\uFF1A\u8FD9\u6B21\u4E0D\u8BF7\u5B83" : "\u70B9\u4E00\u4E0B\uFF1A\u8BF7\u5B83\u53C2\u52A0"}${isFlaky(k) ? "\n\u26A0\uFE0F \u8FD9\u4E2A\u7F51\u7AD9\u81EA\u52A8\u64CD\u4F5C\u65F6\u5BB9\u6613\u6389\u7EBF\u3001\u8981\u91CD\u65B0\u767B\u5F55\uFF0C\u9ED8\u8BA4\u4E0D\u63A8\u8350" : ""}">${k === "manual" ? "\u270B" : avatar(k, 20)} ${esc(nm)}${isFlaky(k) ? ' <span class="flk">\u6613\u6389\u7EBF</span>' : ""}${pinned[k] ? " \u{1F4CC}" : ""}${on ? " \u2713" : ""}</button>`;
     }).join("") + `<select id="aicMore" class="aic" style="width:auto"><option value="">\uFF0B \u66F4\u591A AI\u2026</option>${keys.filter((k) => !shown.includes(k)).map((k) => `<option value="${k}">${esc(sites[k].name)}</option>`).join("")}${shown.includes("manual") ? "" : '<option value="manual">\u624B\u52A8\u590D\u5236\u7C98\u8D34\uFF08\u4EFB\u4F55 AI\uFF09</option>'}</select>`;
     const host = rows.find((r) => r.querySelector("[data-p=roleName]").value === "\u4E3B\u6301\u4EBA");
     $("#hostS").innerHTML = `<option value="">\u4E0D\u8BBE\u4E3B\u6301\u4EBA</option>` + rows.map((r, i) => `<option value="${i}" ${r === host ? "selected" : ""}>${esc(r.querySelector("[data-p=name]").value)}</option>`).join("");
     $("#judgeS").innerHTML = $("#judge").innerHTML;
     $("#judgeS").value = $("#judge").value;
-    $("#lineup").textContent = $("#untilDone").checked ? `\u8BA8\u8BBA\u5230\u6709\u7ED3\u8BBA\u4E3A\u6B62\uFF0C\u6700\u591A ${$("#rounds").value} \u8F6E` : `\u8BA8\u8BBA ${$("#rounds").value} \u8F6E`;
+    const hostRow = rows.find((r) => r.querySelector("[data-p=roleName]").value === "\u4E3B\u6301\u4EBA");
+    const jv = $("#judge").value;
+    $("#lineup").textContent = `\xB7 ${hostRow ? hostRow.querySelector("[data-p=name]").value + " \u4E3B\u6301 \xB7 " : ""}${jv === "none" ? "\u4E0D\u8981\u88C1\u5224" : (jv === "manual" ? "\u624B\u52A8" : (sites[jv] || {}).name) + " \u603B\u7ED3"} \xB7 ${$("#untilDone").checked && Number($("#rounds").value) > 2 ? "\u6700\u591A " : ""}${$("#rounds").value} \u8F6E`;
     $("#kindSeg").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.kind === $("#kind").value));
   };
   const setRole = (row, name) => {
@@ -1167,6 +1274,7 @@ function renderNewDebate() {
     const b = e.target.closest("[data-aic]");
     if (!b) return;
     const k = b.dataset.aic;
+    autoPick = false;
     const mine = [...box.children].filter((r) => rowSrc(r) === k);
     if (mine.length) {
       if (box.children.length - mine.length < 1) return alert("\u81F3\u5C11\u8981\u7559\u4E00\u4F4D\u3002");
@@ -1181,10 +1289,12 @@ function renderNewDebate() {
     if (e.target.id !== "aicMore" || !e.target.value) return;
     const k = e.target.value;
     const r = roleOf(freeRole());
+    autoPick = false;
     box.insertAdjacentHTML("beforeend", partRow({ source: k, name: k === "manual" ? "\u624B\u52A8" : sites[k].name, roleName: r.name, rolePrompt: r.prompt }));
     lineup();
   });
   $("#hostS").onchange = () => {
+    autoPick = false;
     const rows = [...box.children];
     rows.forEach((r) => {
       if (r.querySelector("[data-p=roleName]").value === "\u4E3B\u6301\u4EBA") setRole(r, "\u81EA\u7531\u53D1\u8A00");
@@ -1201,6 +1311,7 @@ function renderNewDebate() {
     lineup();
   };
   $("#judgeS").onchange = () => {
+    autoPick = false;
     $("#judge").value = $("#judgeS").value;
     $("#judge").dispatchEvent(new Event("change", { bubbles: true }));
   };
@@ -1217,6 +1328,84 @@ function renderNewDebate() {
     if (d.open) d.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
   new MutationObserver(() => lineup()).observe(box, { childList: true });
+  let autoPick = true;
+  let rec = null;
+  let recTimer = null;
+  let chipsOpen = false;
+  const recAvail = () => {
+    const ok = keys.filter((k) => AI_PROFILES[k] && !isFlaky(k));
+    const mine = ok.filter((k) => mySites[k]);
+    return mine.length >= 3 ? mine : ok;
+  };
+  const computeRec = () => {
+    const q = $("#q").value.trim();
+    if (q.length < 6) return null;
+    const extra = ($("#kind").value === "edit" ? "\u6539\u7A3F " : "") + ($("#draft").value || "");
+    return recommendAIs(q + "\n" + extra, $("#mat").value, recAvail(), { status: siteStatus, prefer: Object.keys(mySites).length ? Object.keys(mySites) : CORE, n: 3 });
+  };
+  const applyRec = (r) => {
+    if (!r || !r.picks.length) return;
+    const old = [...box.children];
+    box.innerHTML = "";
+    for (const c of r.picks) {
+      const keep = old.find((row) => rowSrc(row) === c.k);
+      if (keep) box.appendChild(keep);
+      else box.insertAdjacentHTML("beforeend", partRow({ source: c.k, name: sites[c.k].name, roleName: "\u81EA\u7531\u53D1\u8A00", rolePrompt: "" }));
+    }
+    const order = ["\u63D0\u6848\u8005", "\u53CD\u65B9\u8FA9\u624B", "\u52A1\u5B9E\u6D3E", "\u98CE\u9669\u5B98"];
+    [...box.children].forEach((row, i) => setRole(row, order[i] || "\u81EA\u7531\u53D1\u8A00"));
+    if (r.judge && validSrc(r.judge)) $("#judge").value = r.judge;
+    $("#rounds").value = 2;
+    $("#direct").checked = false;
+    $("#indep").checked = true;
+    $("#parallel").checked = true;
+    $("#fact").value = r.fact && validSrc(r.fact) ? r.fact : "none";
+    lineup();
+  };
+  const recUi = () => {
+    const el = $("#rec");
+    if (!el) return;
+    if (!rec) {
+      el.innerHTML = `<div class="rec-idle"><span class="spark">\u2726</span> \u5199\u4E0B\u95EE\u9898\u540E\uFF0C\u4F1A\u6309\u95EE\u9898\u7C7B\u578B\u81EA\u52A8\u6311\u51FA\u6700\u5408\u9002\u7684 3 \u4F4D AI<button class="rec-link" data-map>AI \u80FD\u529B\u56FE\u9274 \u2192</button></div>`;
+      $("#aicWrap").hidden = false;
+      return;
+    }
+    const cur = new Set([...box.children].map(rowSrc));
+    const same = rec.picks.length === cur.size && rec.picks.every((c) => cur.has(c.k));
+    el.innerHTML = `<div class="rec-card">
+      <div class="rec-h"><span class="spark">\u2726</span><b>\u667A\u80FD\u63A8\u8350</b>${rec.topics.length ? `<span class="rec-tp">${rec.topics.map((t) => `<i>${esc(t)}</i>`).join("")}</span>` : '<span class="rec-tp"><i>\u901A\u7528\u95EE\u9898</i></span>'}<button class="rec-link" data-map>AI \u80FD\u529B\u56FE\u9274 \u2192</button></div>
+      <div class="rec-ps">${rec.picks.map((c) => `<div class="rec-p">${avatar(c.k, 34)}<div><b>${esc(sites[c.k].name)}</b><small>${esc(c.why.length ? "\u64C5\u957F" + c.why.join("\u3001") : AI_PROFILES[c.k].tag)}</small></div></div>`).join("")}
+        ${rec.judge && !rec.picks.some((c) => c.k === rec.judge) ? `<div class="rec-p rec-j">${avatar(rec.judge, 34)}<div><b>${esc(sites[rec.judge].name)}</b><em>\u88C1\u5224</em><small>\u4E0D\u53C2\u4E0E\u8BA8\u8BBA\uFF0C\u6700\u540E\u5BA2\u89C2\u603B\u7ED3</small></div></div>` : ""}</div>
+      <div class="rec-f">${same ? `<span>\u2713 \u5DF2\u6309\u63A8\u8350\u9009\u597D \xB7 \u8BA8\u8BBA 2 \u8F6E${rec.fact ? ` \xB7 ${esc(sites[rec.fact].name)} \u6838\u67E5\u4E8B\u5B9E` : ""}</span>` : `<span>\u4F60\u6539\u8FC7\u4EBA\u9009\u3002</span><button class="rec-go" data-recgo>\u6309\u63A8\u8350\u91CD\u65B0\u9009</button>`}<button class="rec-link" data-swap style="margin-left:auto">${chipsOpen ? "\u6536\u8D77 \u25B4" : "\u81EA\u5DF1\u6362\u4EBA \u25BE"}</button></div></div>`;
+    $("#aicWrap").hidden = !chipsOpen;
+  };
+  const refreshRec = () => {
+    rec = computeRec();
+    if (rec && autoPick) applyRec(rec);
+    recUi();
+  };
+  $("#q").addEventListener("input", () => {
+    clearTimeout(recTimer);
+    recTimer = setTimeout(refreshRec, 500);
+  });
+  $("#mat").addEventListener("change", refreshRec);
+  $("#rec").addEventListener("click", (e) => {
+    if (e.target.closest("[data-map]")) return openAiMap({ rec, current: [...box.children].map(rowSrc), toggle: (k) => {
+      $(`[data-aic="${k}"]`) ? $(`[data-aic="${k}"]`).click() : (autoPick = false, box.insertAdjacentHTML("beforeend", partRow({ source: k, name: sites[k].name, roleName: freeRole(), rolePrompt: roleOf(freeRole()).prompt })), lineup());
+      recUi();
+      return [...box.children].map(rowSrc);
+    } });
+    if (e.target.closest("[data-recgo]")) {
+      autoPick = true;
+      applyRec(rec);
+      recUi();
+    }
+    if (e.target.closest("[data-swap]")) {
+      chipsOpen = !chipsOpen;
+      recUi();
+    }
+  });
+  new MutationObserver(() => recUi()).observe(box, { childList: true });
   const modeUi = () => {
     const sm = $("#nd").classList.contains("simple");
     $("#modeTgl").textContent = sm ? "\u2699\uFE0F \u5B8C\u6574\u8BBE\u7F6E" : "\u2728 \u56DE\u5230\u7B80\u5355\u6A21\u5F0F";
@@ -1234,14 +1423,20 @@ function renderNewDebate() {
     $("#qLabel").textContent = ed ? "\u4FEE\u6539\u8981\u6C42\uFF08\u7528\u9014\u3001\u7ED9\u8C01\u770B\u3001\u60F3\u8981\u7684\u98CE\u683C\u3001\u4E0D\u80FD\u6539\u7684\u5730\u65B9\uFF09" : "\u60F3\u8BA8\u8BBA\u4EC0\u4E48\uFF1F\uFF08\u80CC\u666F\u548C\u9650\u5236\u5199\u5F97\u8D8A\u5177\u4F53\uFF0C\u8BA8\u8BBA\u8D8A\u6709\u7528\uFF09";
     $("#q").placeholder = ed ? "\u4F8B\u5982\uFF1A\u8FD9\u662F\u7ED9 Seedance \u7528\u7684 15 \u79D2\u6253\u6597\u955C\u5934\u63D0\u793A\u8BCD\uFF0C\u8BF7\u6309\u5B98\u65B9\u5199\u6CD5\u6539\u5F97\u66F4\u7A33\u5B9A\uFF0C\u89D2\u8272\u8BBE\u5B9A\u4E0D\u8981\u52A8\u3002" : "\u4F8B\u5982\uFF1A\u6211\u5728\u8003\u8651\u8F9E\u804C\u521B\u4E1A\u505A\u72EC\u7ACB\u5F00\u53D1\uFF0C\u76EE\u524D\u5B58\u6B3E\u591F\u751F\u6D3B 18 \u4E2A\u6708\u2026\u2026\u8BE5\u4E0D\u8BE5\u73B0\u5728\u8F9E\u804C\uFF1F";
   };
-  $("#kind").onchange = kindUi;
+  $("#kind").onchange = () => {
+    kindUi();
+    refreshRec();
+  };
   kindUi();
+  rec = computeRec();
+  recUi();
   const luUi = () => {
     $("#lu").innerHTML = `<option value="">\u2014 \u9009\u4E00\u4E2A\u5E38\u7528\u9635\u5BB9 \u2014</option>${BUILTIN_LU.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}${lineups.map((x) => `<option value="${x.id}">${esc(x.name)}\uFF08${x.participants.length} \u4F4D\uFF09</option>`).join("")}<option value="__save">\u{1F4BE} \u628A\u73B0\u5728\u7684\u9635\u5BB9\u5B58\u4E0B\u6765\u2026</option>${lineups.length ? '<option value="__del">\u{1F5D1} \u5220\u9664\u4E00\u4E2A\u9635\u5BB9\u2026</option>' : ""}`;
   };
   luUi();
   $("#lu").onchange = () => {
     const v = $("#lu").value;
+    autoPick = false;
     if (v === "__save") {
       const name = (prompt("\u7ED9\u8FD9\u4E2A\u9635\u5BB9\u8D77\u4E2A\u540D\u5B57\uFF08\u6BD4\u5982\uFF1ASeedance \u56DB\u4EBA\u7EC4\uFF09") || "").trim();
       luUi();
@@ -1410,6 +1605,7 @@ ${t}`;
     matInfo();
   });
   const applyAdvice = (adv) => {
+    autoPick = false;
     const list = (adv.participants || []).filter((x) => x && validSrc(x.site)).slice(0, 6);
     if (list.length) {
       box.innerHTML = "";
@@ -2006,7 +2202,7 @@ function turnInstr(round, isLast, independent, s) {
   const first = "\u8BF7\u6309\u8FD9\u4E2A\u7ED3\u6784\u7B80\u77ED\u4F5C\u7B54\uFF1A\u2460\u6211\u63A8\u8350\u7684\u65B9\u6848 \u2461\u6838\u5FC3\u7406\u7531\uFF08\u6807\u660E\u4E8B\u5B9E/\u5047\u8BBE/\u5224\u65AD\uFF09\u2462\u6700\u5927\u7684\u98CE\u9669 \u2463\u8FD8\u4E0D\u786E\u5B9A\u3001\u9700\u8981\u786E\u8BA4\u7684\u4FE1\u606F \u2464\u628A\u63E1\u5EA6\uFF080-100%\uFF09\u3002";
   if (round === 1 && independent) return "\u8FD9\u662F\u7B2C\u4E00\u8F6E\uFF08\u72EC\u7ACB\u5224\u65AD\uFF09\uFF0C\u4F60\u770B\u4E0D\u5230\u5176\u4ED6\u4EBA\u8FD9\u4E00\u8F6E\u7684\u53D1\u8A00\u3002" + first;
   if (round === 1) return "\u8FD9\u662F\u7B2C\u4E00\u8F6E\u3002" + first + "\u5982\u679C\u524D\u9762\u5DF2\u6709\u4EBA\u53D1\u8A00\uFF0C\u53EF\u4EE5\u76F4\u63A5\u56DE\u5E94\u3002";
-  if (isLast) return "\u8FD9\u662F\u6700\u540E\u4E00\u8F6E\uFF08\u4FEE\u6B63\u7ACB\u573A\uFF09\u3002\u8BF7\u91CD\u65B0\u5224\u65AD\uFF1A\u4FDD\u6301\u539F\u7ACB\u573A\u3001\u90E8\u5206\u63A5\u53D7\u8FD8\u662F\u5B8C\u5168\u6539\u53D8\uFF1F\u8BF4\u660E\u662F\u54EA\u6761\u8BC1\u636E\u8D77\u4E86\u4F5C\u7528\u3002\u7136\u540E\u7ED9\u51FA\u6700\u7EC8\u5EFA\u8BAE\u3001\u628A\u63E1\u5EA6\uFF080-100%\uFF09\uFF0C\u4EE5\u53CA\u201C\u51FA\u73B0\u4EC0\u4E48\u60C5\u51B5\u6211\u4F1A\u6539\u53D8\u8FD9\u4E2A\u5EFA\u8BAE\u201D\u3002";
+  if (isLast) return "\u8FD9\u662F\u6700\u540E\u4E00\u8F6E\uFF08\u8D28\u7591 + \u4FEE\u6B63\u7ACB\u573A\uFF09\u3002\u5148\u7528\u4E00\u4E24\u53E5\u6307\u51FA\u5176\u4ED6\u4EBA\u65B9\u6848\u91CC\u6700\u7AD9\u4E0D\u4F4F\u7684\u4E00\u70B9\uFF0C\u5E76\u56DE\u5E94\u522B\u4EBA\u5BF9\u4F60\u7684\u6700\u5F3A\u8D28\u7591\u3002\u7136\u540E\u91CD\u65B0\u5224\u65AD\uFF1A\u4FDD\u6301\u539F\u7ACB\u573A\u3001\u90E8\u5206\u63A5\u53D7\u8FD8\u662F\u5B8C\u5168\u6539\u53D8\uFF1F\u8BF4\u660E\u662F\u54EA\u6761\u8BC1\u636E\u8D77\u4E86\u4F5C\u7528\u3002\u7136\u540E\u7ED9\u51FA\u6700\u7EC8\u5EFA\u8BAE\u3001\u628A\u63E1\u5EA6\uFF080-100%\uFF09\uFF0C\u4EE5\u53CA\u201C\u51FA\u73B0\u4EC0\u4E48\u60C5\u51B5\u6211\u4F1A\u6539\u53D8\u8FD9\u4E2A\u5EFA\u8BAE\u201D\u3002";
   return "\u8FD9\u4E00\u8F6E\u662F\u4EA4\u53C9\u8D28\u7591\u3002\u5982\u679C\u4E3B\u6301\u4EBA\u5217\u51FA\u4E86\u4E89\u8BAE\u70B9\u6E05\u5355\uFF0C\u4F18\u5148\u56DE\u5E94\u5176\u4E2D\u672A\u89E3\u51B3\u7684\u4E89\u8BAE\uFF0C\u5DF2\u6709\u5171\u8BC6\u7684\u4E0D\u8981\u518D\u91CD\u590D\u3002\u8BF7\u627E\u51FA\u5176\u4ED6\u65B9\u6848\u91CC\u6700\u503C\u5F97\u8D28\u7591\u7684\u4E00\u70B9\u5E76\u8BF4\u660E\u7406\u7531\uFF1B\u518D\u56DE\u7B54\uFF1A\u5982\u679C\u5BF9\u65B9\u662F\u5BF9\u7684\uFF0C\u4F60\u7684\u65B9\u6848\u8981\u600E\u4E48\u6539\uFF1F";
 }
 function extractDirect(s, p, text) {
@@ -2079,12 +2275,34 @@ ${deltaText || "\uFF08\u6CA1\u6709\u65B0\u5185\u5BB9\uFF09"}
     if (running && !running.stop) await speak(s, p, round, false, null, `${dq.to.name} \u5DF2\u7ECF\u56DE\u7B54\u4E86\u4F60\u7684\u63D0\u95EE\uFF08\u89C1\u4E0A\u9762\u7684\u65B0\u5185\u5BB9\uFF09\u3002\u8BF7\u4F60\u5224\u65AD\uFF1A\u91C7\u7EB3\u3001\u90E8\u5206\u91C7\u7EB3\uFF0C\u8FD8\u662F\u5426\u5B9A\u4ED6\u7684\u8BF4\u6CD5\uFF0C\u5E76\u8BF4\u660E\u539F\u56E0\uFF1B\u518D\u8BF4\u660E\u8FD9\u4F1A\u4E0D\u4F1A\u6539\u53D8\u4F60\u81EA\u5DF1\u7684\u7ACB\u573A\u6216\u65B9\u6848\u3002${depth < 1 ? "\u5982\u679C\u8FD8\u6709\u4E00\u4E2A\u5173\u952E\u7591\u95EE\uFF0C\u53EF\u4EE5\u518D\u95EE\u4E00\u6B21\u3002" : "\u8FD9\u6B21\u4E0D\u8981\u518D\u63D0\u95EE\u3002"}`, { label: "\u542C\u5B8C\u56DE\u7B54\u540E\u7684\u5224\u65AD", depth: depth + 1, noAsk: depth >= 1 });
   }
 }
+var siteFails = LS.get("siteFails", {});
+function noteSiteFail(k, err) {
+  const code = (String(err).match(/^\[(\w+)\]/) || [])[1] || "other";
+  if (/网页被关闭|已停止|手动接管/.test(err)) return false;
+  if (running && (code === "login" || code === "captcha")) (running.dead || (running.dead = /* @__PURE__ */ new Set())).add(k);
+  const now = Date.now();
+  const f = (siteFails[k] || []).filter((t) => now - t < 864e5);
+  f.push(now);
+  siteFails[k] = f;
+  LS.set("siteFails", siteFails);
+  if ((code === "login" || f.length >= 2) && !isFlaky(k)) {
+    const lf = LS.get("flakySites", {});
+    lf[k] = true;
+    LS.set("flakySites", lf);
+    const why = LS.get("flakyWhy", {});
+    why[k] = { code, at: now };
+    LS.set("flakyWhy", why);
+    return true;
+  }
+  return false;
+}
 async function getAnswer(s, idx, source, tabKey, webPromptFn, manualPrompt, fullPrompt, fresh, o = {}) {
   const sent = o.onSent || (() => {
   });
   const msg = s.messages[idx];
   let note = "";
-  if (source !== "manual") {
+  if (source !== "manual" && running && running.dead && running.dead.has(source)) note = `${sourceLabel(source)} \u8FD9\u573A\u8BA8\u8BBA\u91CC\u5DF2\u7ECF\u51FA\u73B0\u8FC7\u8981\u767B\u5F55\u6216\u9A8C\u8BC1\u7684\u60C5\u51B5\uFF0C\u4E3A\u4E86\u4E0D\u88AB\u7F51\u7AD9\u98CE\u63A7\uFF0C\u540E\u9762\u6539\u6210\u590D\u5236\u7C98\u8D34\u3002`;
+  else if (source !== "manual") {
     msg.streaming = true;
     updateMsgDom(s.id, idx);
     let prompt2 = "";
@@ -2113,8 +2331,13 @@ async function getAnswer(s, idx, source, tabKey, webPromptFn, manualPrompt, full
       msg.streaming = false;
       updateMsgDom(s.id, idx);
       saveSessions();
+      if (siteFails[source]) {
+        delete siteFails[source];
+        LS.set("siteFails", siteFails);
+      }
       return;
     } catch (e) {
+      const auto = noteSiteFail(source, e.message);
       msg.streaming = false;
       msg.status = "";
       if (running && !o.par) running.cur = null;
@@ -2124,7 +2347,7 @@ async function getAnswer(s, idx, source, tabKey, webPromptFn, manualPrompt, full
         updateMsgDom(s.id, idx);
         return;
       }
-      note = `${sourceLabel(source)} \u81EA\u52A8\u64CD\u4F5C\u5931\u8D25\uFF1A${e.message} \u5DF2\u5207\u6362\u6210\u590D\u5236\u7C98\u8D34\uFF0C\u4F60\u53EF\u4EE5\u624B\u52A8\u53D1\u7ED9\u5B83\uFF08\u6216\u522B\u7684 AI\uFF09\u3002${s.config.imgNames && s.config.imgNames.length ? "\u8FD9\u573A\u8BA8\u8BBA\u5E26\u4E86\u56FE\u7247\uFF0C\u624B\u52A8\u53D1\u7684\u65F6\u5019\u8BF7\u628A\u56FE\u7247\u4E5F\u4E00\u8D77\u4F20\u7ED9\u5B83\u3002" : ""}`;
+      note = `${sourceLabel(source)} \u81EA\u52A8\u64CD\u4F5C\u5931\u8D25\uFF1A${e.message.replace(/^\[\w+\]\s*/, "")}${auto ? " \u5DF2\u81EA\u52A8\u628A\u5B83\u6807\u4E3A\u300C\u6613\u6389\u7EBF\u300D\uFF0C\u4EE5\u540E\u4E0D\u518D\u63A8\u8350\u5B83\uFF08\u53EF\u4EE5\u5728 AI \u80FD\u529B\u56FE\u9274\u91CC\u53D6\u6D88\uFF09\u3002" : ""} \u5DF2\u5207\u6362\u6210\u590D\u5236\u7C98\u8D34\uFF0C\u4F60\u53EF\u4EE5\u624B\u52A8\u53D1\u7ED9\u5B83\uFF08\u6216\u522B\u7684 AI\uFF09\u3002${s.config.imgNames && s.config.imgNames.length ? "\u8FD9\u573A\u8BA8\u8BBA\u5E26\u4E86\u56FE\u7247\uFF0C\u624B\u52A8\u53D1\u7684\u65F6\u5019\u8BF7\u628A\u56FE\u7247\u4E5F\u4E00\u8D77\u4F20\u7ED9\u5B83\u3002" : ""}`;
       manualPrompt = prompt2 || manualPrompt;
       msg.content = "";
     }
@@ -2294,7 +2517,8 @@ async function runDebate(s, nRounds, judgeOnly = false, opts = {}) {
       const isLast = k === nRounds - 1;
       running.roundInfo = nRounds > 1 ? `\u7B2C ${round} \u8F6E\uFF08\u8FD9\u6B21\u5171 ${nRounds} \u8F6E\uFF0C\u73B0\u5728\u662F\u7B2C ${k + 1} \u8F6E\uFF09` : `\u7B2C ${round} \u8F6E`;
       pushMsg(s, { kind: "round", content: opts.roundTitle ? `\u7B2C ${round} \u8F6E \xB7 ${opts.roundTitle}` : `\u7B2C ${round} \u8F6E` });
-      const snapshot = round === 1 && s.config.independentFirst ? s.messages.slice() : null;
+      const parLater = round > 1 && s.config.parallel !== false && !s.config.direct && !act(s).some((p) => p.roleName === "\u4E3B\u6301\u4EBA");
+      const snapshot = round === 1 && s.config.independentFirst || parLater ? s.messages.slice() : null;
       if (snapshot && s.config.parallel !== false && act(s).length > 1) {
         await runParallel(act(s).map((p) => ({ key: s.id + "|" + p.name, name: p.name, run: (onSent) => speak(s, p, round, isLast, snapshot, opts.instr, { par: true, onSent }) })));
       } else for (const p of act(s)) {
@@ -2305,7 +2529,7 @@ async function runDebate(s, nRounds, judgeOnly = false, opts = {}) {
       saveSessions();
       if (!running.stop && !isLast && (s.config.disputes !== false || s.config.untilDone) && act(s).length > 1) {
         const hi = await runHelper(s, "disputes", "", DISPUTE_TASK + (s.config.untilDone ? DONE_TAIL : ""));
-        if (s.config.untilDone && !running.stop && /【结论状态】\s*已有结论/.test(s.messages[hi].content || "")) {
+        if (s.config.untilDone && round >= 2 && !running.stop && /【结论状态】\s*已有结论/.test(s.messages[hi].content || "")) {
           s.endedEarly = round;
           break;
         }
@@ -2786,14 +3010,17 @@ function renderSession() {
   const s = current();
   if (!s) return renderNewDebate();
   const isRunning = running && running.sessionId === s.id;
-  $("#view").innerHTML = `<div class="card">
-      <div class="row"><h2 style="margin:0">${esc(s.title)}</h2>
-        <div class="fit">${isRunning ? '<button class="danger" id="stop">\u25A0 \u505C\u6B62</button>' : ""}
-          ${s.messages.some((m) => m.kind === "judge" && m.content && !m.error) ? `<button id="repOnly">${reportOnly[s.id] ? "\u{1F4DC} \u770B\u5B8C\u6574\u8BA8\u8BBA" : "\u{1F4CA} \u53EA\u770B\u7ED3\u8BBA\u62A5\u544A"}</button>` : ""}
-          <button id="foldAll" title="\u5DF2\u7ED3\u675F\u8F6E\u6B21\u7684\u53D1\u8A00\u6298\u53E0\u6210\u4E00\u53E5\u8BDD\uFF0C\u70B9\u4E00\u4E0B\u53EF\u4EE5\u5C55\u5F00">${noFold ? "\u6298\u53E0\u65E7\u53D1\u8A00" : "\u5C55\u5F00\u5168\u90E8\u53D1\u8A00"}</button>
+  const hasRep = s.messages.some((m) => m.kind === "judge" && m.content && !m.error);
+  if (hasRep && !isRunning && reportOnly[s.id] === void 0) reportOnly[s.id] = true;
+  const nSpeech = s.messages.filter((m) => m.kind === "ai").length;
+  $("#view").innerHTML = `<div class="card shead">
+      <div class="row" style="align-items:center"><h2 style="margin:0">${esc(s.title)}</h2>
+        <div class="fit hbtns">${isRunning ? '<button class="danger" id="stop">\u25A0 \u505C\u6B62</button>' : ""}
           ${lastJudge(s) && !isRunning ? '<button id="shareImg" title="\u628A\u7ED3\u8BBA\u505A\u6210\u4E00\u5F20\u56FE\u7247\uFF0C\u65B9\u4FBF\u53D1\u5230\u624B\u673A\u6216\u53D1\u7ED9\u522B\u4EBA">\u{1F5BC} \u5206\u4EAB\u56FE</button>' : ""}
-          <button id="export">\u5BFC\u51FA Markdown</button></div></div>
-      <div style="white-space:pre-wrap;margin-top:8px">${esc(s.config.question)}</div>
+          <details class="menu"><summary title="\u66F4\u591A\u64CD\u4F5C">\u22EF</summary><div class="menu-b">
+            <button id="foldAll" title="\u5DF2\u7ED3\u675F\u8F6E\u6B21\u7684\u53D1\u8A00\u6298\u53E0\u6210\u4E00\u53E5\u8BDD\uFF0C\u70B9\u4E00\u4E0B\u53EF\u4EE5\u5C55\u5F00">${noFold ? "\u{1F5DC} \u628A\u65E7\u53D1\u8A00\u6298\u53E0\u6210\u4E00\u53E5\u8BDD" : "\u{1F4D6} \u5C55\u5F00\u5168\u90E8\u53D1\u8A00"}</button>
+            <button id="export">\u2B07\uFE0F \u5BFC\u51FA Markdown</button></div></details></div></div>
+      <details class="qfold" ${s.config.question.length < 140 ? "open" : ""}><summary class="muted">\u4F60\u7684\u95EE\u9898</summary><div style="white-space:pre-wrap">${esc(s.config.question)}</div></details>
       ${!isRunning && headline(s) ? `<div class="headline">\u{1F4A1} ${esc(headline(s))}</div>` : ""}
       ${s.config.imgNames && s.config.imgNames.length ? `<div class="muted" style="margin-top:6px">\u{1F5BC} \u9644\u56FE ${s.config.imgNames.length} \u5F20\uFF1A${esc(s.config.imgNames.join("\u3001"))}</div>` : ""}
       ${s.config.material ? `<details style="margin-top:8px"><summary class="muted">\u{1F4CE} \u53C2\u8003\u8D44\u6599\uFF08${s.config.material.length} \u5B57\uFF09</summary><div style="white-space:pre-wrap;max-height:260px;overflow:auto;font-size:13px">${esc(s.config.material)}</div></details>` : ""}
@@ -2802,8 +3029,8 @@ function renderSession() {
     const on = pinned[p.source] && pinned[p.source].url === u;
     return `<div class="row" style="align-items:center;margin-top:4px"><div><b>${esc(p.name)}</b> \xB7 <a href="${esc(u)}" target="_blank" rel="noopener">\u6253\u5F00\u8FD9\u4E2A\u5BF9\u8BDD</a></div><button class="small fit" data-pin="${esc(p.name)}" ${on ? "disabled" : ""}>${on ? "\u{1F4CC} \u5DF2\u56FA\u5B9A" : "\u{1F4CC} \u56FA\u5B9A\uFF1A\u4EE5\u540E\u90FD\u63A5\u7740\u5B83"}</button></div>`;
   }).join("")}<div class="row" style="margin-top:6px"><button class="small fit" data-pin="*">\u{1F4CC} \u5168\u90E8\u56FA\u5B9A</button><span class="muted">\u56FA\u5B9A\u540E\uFF0C\u65B0\u8BA8\u8BBA\u91CC\u8FD9\u4E9B AI \u4F1A\u81EA\u52A8\u63A5\u7740\u8FD9\u91CC\u7684\u5BF9\u8BDD\u3002\u5728\u300C\u65B0\u7684\u5706\u684C\u8BA8\u8BBA\u300D\u91CC\u53EF\u4EE5\u770B\u5230\u548C\u53D6\u6D88\u3002</span></div></details>` : ""}
-      <div style="margin-top:8px">${s.config.participants.map((p) => `<span class="tag ptag ${p.muted ? "muted-p" : ""}" data-mute="${esc(p.name)}" title="${p.muted ? "\u5DF2\u8BF7\u51FA\u672C\u573A\u3002\u70B9\u4E00\u4E0B\u8BF7\u56DE\u6765" : "\u70B9\u4E00\u4E0B\uFF1A\u540E\u9762\u7684\u8F6E\u6B21\u4E0D\u518D\u8BF7\u5B83\uFF08\u6BD4\u5982\u5B83\u603B\u662F\u62D2\u7B54\u6216\u8DD1\u9898\uFF09"}" style="color:${p.color};background:transparent;border:1px solid ${p.color}">${p.muted ? "\u{1F507} " : ""}${esc(p.name)}${p.roleName ? " \xB7 " + esc(p.roleName) : ""}</span>`).join(" ")}</div>
-    </div><div id="statusbar" class="statusbar" style="display:none"></div>${s.notice ? `<div class="card warn">${esc(s.notice)}</div>` : ""}<div id="msgs" class="${reportOnly[s.id] && !isRunning ? "rep" : ""}">${s.messages.map(msgHtml).join("")}</div><div class="composer" id="composer"></div>`;
+      <div class="pline">${s.config.participants.map((p) => `<span class="tag ptag ${p.muted ? "muted-p" : ""}" data-mute="${esc(p.name)}" title="${p.muted ? "\u5DF2\u8BF7\u51FA\u672C\u573A\u3002\u70B9\u4E00\u4E0B\u8BF7\u56DE\u6765" : "\u70B9\u4E00\u4E0B\uFF1A\u540E\u9762\u7684\u8F6E\u6B21\u4E0D\u518D\u8BF7\u5B83\uFF08\u6BD4\u5982\u5B83\u603B\u662F\u62D2\u7B54\u6216\u8DD1\u9898\uFF09"}" style="color:var(--text);background:var(--bg);border:1px solid var(--line)">${avatar(p.source, 18, p.name)} ${p.muted ? "\u{1F507} " : ""}${esc(p.name)}${p.roleName ? " \xB7 " + esc(p.roleName) : ""}</span>`).join(" ")}</div>
+    </div><div id="statusbar" class="statusbar" style="display:none"></div>${s.notice ? `<div class="card warn">${esc(s.notice)}</div>` : ""}${hasRep && !isRunning ? `<div class="vtabs"><button data-v="rep" class="${reportOnly[s.id] ? "on" : ""}">\u{1F4CA} \u7ED3\u8BBA\u62A5\u544A</button><button data-v="all" class="${reportOnly[s.id] ? "" : "on"}">\u{1F4AC} \u8BA8\u8BBA\u8FC7\u7A0B <span>${nSpeech} \u6761\u53D1\u8A00</span></button></div>` : ""}<div id="msgs" class="${reportOnly[s.id] && !isRunning ? "rep" : ""}">${s.messages.map(msgHtml).join("")}</div><div class="composer" id="composer"></div>`;
   $("#export").onclick = () => exportMd(s);
   if ($("#shareImg")) $("#shareImg").onclick = () => shareImage(s);
   if ($("#chatBox")) $("#chatBox").onclick = (e) => {
@@ -2824,11 +3051,11 @@ function renderSession() {
     if (noFold) openMsgs.clear();
     renderSession();
   };
-  if ($("#repOnly")) $("#repOnly").onclick = () => {
-    reportOnly[s.id] = !reportOnly[s.id];
+  document.querySelectorAll(".vtabs [data-v]").forEach((b) => b.onclick = () => {
+    reportOnly[s.id] = b.dataset.v === "rep";
     renderSession();
-    if (reportOnly[s.id]) $(".main").scrollTop = 0;
-  };
+    $(".main").scrollTop = 0;
+  });
   if ($("#stop")) $("#stop").onclick = stopRunning;
   const el = $("#composer");
   if (s.queued && !isRunning) {
@@ -2952,6 +3179,18 @@ ${transcript(ans)}`;
       });
     };
   }
+  if (!s.queued && !composerOpen[s.id]) {
+    el.classList.add("collapsed");
+    el.insertAdjacentHTML("afterbegin", `<div class="cbar"><span>${isRunning ? "\u8BA8\u8BBA\u8FDB\u884C\u4E2D\u3002\u60F3\u7EA0\u6B63\u6216\u8865\u5145\u4EC0\u4E48\uFF0C\u53EF\u4EE5\u968F\u65F6\u63D2\u4E00\u53E5\u3002" : s.config.mode === "quick" ? "\u60F3\u63A5\u7740\u8FFD\u95EE\uFF0C\u6216\u628A\u51E0\u5BB6\u56DE\u7B54\u5408\u6210\u4E00\u4EFD\uFF1F" : "\u8FD8\u6709\u7591\u95EE\u3001\u60F3\u8865\u5145\u80CC\u666F\uFF0C\u6216\u60F3\u8BA9\u5B83\u4EEC\u518D\u8BA8\u8BBA\u4E00\u8F6E\uFF1F"}</span>${isRunning ? '<button class="danger small" id="stop3">\u25A0 \u505C\u6B62</button>' : ""}<button class="primary" id="openComp">${isRunning ? "\uFF0B \u63D2\u4E00\u53E5\u8BDD" : s.config.mode === "quick" ? "\u8FFD\u95EE \u25B8" : "\u7EE7\u7EED\u8BA8\u8BBA \u25B8"}</button></div>`);
+    $("#openComp").onclick = () => {
+      composerOpen[s.id] = true;
+      el.classList.remove("collapsed");
+      el.querySelector(".cbar").remove();
+      const t = $("#note") || $("#input");
+      if (t) t.focus();
+    };
+    if ($("#stop3")) $("#stop3").onclick = stopRunning;
+  }
   const ta = $("#note") || $("#input");
   if (ta && !s.queued) {
     ta.insertAdjacentHTML("afterend", `<div class="row" style="justify-content:flex-start;align-items:center"><label class="filebtn fit">\u{1F4CE} \u52A0\u6587\u4EF6\u6216\u56FE\u7247<input type="file" id="addFile" multiple style="display:none"></label><span class="muted" id="addInfo">\u53EF\u4EE5\u9009 PDF\u3001Word\u3001Excel\u3001PPT\u3001\u6587\u672C\u3001\u56FE\u7247\u3002\u6587\u5B57\u4F1A\u653E\u8FDB\u4E0A\u9762\u7684\u6846\uFF0CAI \u4E0B\u4E00\u6B21\u53D1\u8A00\u65F6\u90FD\u4F1A\u770B\u5230\u3002</span></div>`);
@@ -2994,7 +3233,7 @@ ${t}`;
       ta.focus();
     };
   }
-  $(".main").scrollTop = $(".main").scrollHeight;
+  $(".main").scrollTop = reportOnly[s.id] && !isRunning ? 0 : $(".main").scrollHeight;
 }
 const KV = {
   open() {
